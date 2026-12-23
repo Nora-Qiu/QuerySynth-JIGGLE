@@ -1,0 +1,5407 @@
+{
+  "Temporal_Logic_Contradictions": [
+    {
+      "description": "Query claims to be truncated (TC=1) but has no actual content to truncate (all counts=0)",
+      "vector": [
+        "set_field(tc, 1)",
+        "set_field(qdcount, 0)",
+        "set_field(ancount, 0)",
+        "set_field(nscount, 0)",
+        "set_field(arcount, 0)"
+      ]
+    },
+    {
+      "description": "Query requests recursion (RD=1) but also claims recursion is available (RA=1) before server responds",
+      "vector": [
+        "set_field(rd, 1)",
+        "set_field(ra, 1)"
+      ]
+    },
+    {
+      "description": "Query has authoritative answer flag (AA=1) but asks a question (QDCOUNT=1)",
+      "vector": [
+        "set_field(aa, 1)",
+        "set_field(qdcount, 1)"
+      ]
+    },
+    {
+      "description": "Message claims to be truncated (TC=1) but declares maximum UDP payload size via EDNS",
+      "vector": [
+        "set_field(tc, 1)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].class, 4096)"
+      ]
+    },
+    {
+      "description": "Query with response code indicating error (RCODE=2 ServFail) but requesting data",
+      "vector": [
+        "set_field(qr, 0)",
+        "set_field(rcode, 2)",
+        "set_field(qdcount, 1)"
+      ]
+    }
+  ],
+  "State_Inconsistency_Contradictions": [
+    {
+      "description": "Query is marked as response (QR=1) but has empty answer section (ANCOUNT=0)",
+      "vector": [
+        "set_field(qr, 1)",
+        "set_field(ancount, 0)",
+        "set_field(qdcount, 1)"
+      ]
+    },
+    {
+      "description": "Message has DNSSEC OK bit (DO=1) but CD bit says skip checking (CD=1) - contradictory security stance",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.do, 1)",
+        "set_field(cd, 1)"
+      ]
+    },
+    {
+      "description": "Query requests authenticated data (AD=1) but disables checking (CD=1)",
+      "vector": [
+        "set_field(ad, 1)",
+        "set_field(cd, 1)"
+      ]
+    },
+    {
+      "description": "OPT RR claims EDNS version 0 but extended RCODE indicates BADVERS (16)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.version, 0)",
+        "set_field(rcode, 16)"
+      ]
+    },
+    {
+      "description": "Query claims to be standard (Opcode=0) but has UPDATE section structure (ZOCOUNT/PRCOUNT)",
+      "vector": [
+        "set_field(opcode, 0)",
+        "set_field(qdcount, 0)",
+        "set_field(ancount, 1)",
+        "set_field(nscount, 1)"
+      ]
+    }
+  ],
+  "Semantic_Absurdity_Contradictions": [
+    {
+      "description": "Query asks for zone transfer (QTYPE=252 AXFR) but requests recursion (RD=1)",
+      "vector": [
+        "set_field(qtype, 252)",
+        "set_field(rd, 1)"
+      ]
+    },
+    {
+      "description": "Query requests ANY record (QTYPE=255) but with QCLASS=NONE (254)",
+      "vector": [
+        "set_field(qtype, 255)",
+        "set_field(qclass, 254)"
+      ]
+    },
+    {
+      "description": "Empty query name (root only) but asking for specific record type MX (15)",
+      "vector": [
+        "set_field(qname, '.')",
+        "set_field(qtype, 15)"
+      ]
+    },
+    {
+      "description": "Query for wildcard domain (*) but in CLASS=CHAOS (3) asking for Internet record",
+      "vector": [
+        "set_field(qname, '*.example.com')",
+        "set_field(qtype, 1)",
+        "set_field(qclass, 3)"
+      ]
+    },
+    {
+      "description": "NOTIFY query (Opcode=4) but asking a question instead of providing updates",
+      "vector": [
+        "set_field(opcode, 4)",
+        "set_field(qdcount, 5)",
+        "set_field(ancount, 0)"
+      ]
+    },
+    {
+      "description": "DSO message (Opcode=6) with standard query question section",
+      "vector": [
+        "set_field(opcode, 6)",
+        "set_field(qdcount, 1)",
+        "add_field(question[0], qname='example.com')"
+      ]
+    },
+    {
+      "description": "Query requests DNSSEC records (QTYPE=48 DNSKEY) but no EDNS support indicated",
+      "vector": [
+        "set_field(qtype, 48)",
+        "set_field(arcount, 0)"
+      ]
+    }
+  ],
+  "Resource_Exhaustion_Contradictions": [
+    {
+      "description": "Query claims to have 65535 questions but packet size suggests only 1",
+      "vector": [
+        "set_field(qdcount, 65535)",
+        "add_field(question[0], qname='test.com')"
+      ]
+    },
+    {
+      "description": "Tiny UDP payload size (512) declared but RDLENGTH claims 4000 bytes of options",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].class, 512)",
+        "set_field(additional[0].rdlength, 4000)"
+      ]
+    },
+    {
+      "description": "Query requests maximum records (QTYPE=255 ANY) with minimal UDP buffer (512)",
+      "vector": [
+        "set_field(qtype, 255)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].class, 512)"
+      ]
+    },
+    {
+      "description": "ARCOUNT claims 255 additional records but only provides 1 OPT RR",
+      "vector": [
+        "set_field(arcount, 255)",
+        "add_field(additional[0], opt_rr)"
+      ]
+    },
+    {
+      "description": "Query with EDNS buffer size 0 but requests large response with QTYPE=ANY",
+      "vector": [
+        "set_field(qtype, 255)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].class, 0)"
+      ]
+    },
+    {
+      "description": "Maximum QDCOUNT (65535) with maximum ANCOUNT (65535) in single query",
+      "vector": [
+        "set_field(qdcount, 65535)",
+        "set_field(ancount, 65535)",
+        "set_field(nscount, 65535)",
+        "set_field(arcount, 65535)"
+      ]
+    }
+  ],
+  "Cross_Layer_Protocol_Contradictions": [
+    {
+      "description": "TCP keepalive option in UDP query context",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], tcp_keepalive)",
+        "set_field(additional[0].rdata.options[0].option_code, 11)",
+        "set_field(transport, udp)"
+      ]
+    },
+    {
+      "description": "EDNS COOKIE option with no prior handshake in first query",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], cookie)",
+        "set_field(additional[0].rdata.options[0].server_cookie_length, 32)"
+      ]
+    },
+    {
+      "description": "CHAIN option requesting trust chain but DO bit not set",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.do, 0)",
+        "add_field(additional[0].rdata.options[0], chain)",
+        "set_field(additional[0].rdata.options[0].option_code, 13)"
+      ]
+    },
+    {
+      "description": "Client subnet option (ECS) with private IP but querying public DNS",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].family, 1)",
+        "set_field(additional[0].rdata.options[0].source_prefix_length, 32)",
+        "set_field(additional[0].rdata.options[0].address, '192.168.1.1')"
+      ]
+    },
+    {
+      "description": "IPv6 client subnet (family=2) but IPv4 address provided",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].family, 2)",
+        "set_field(additional[0].rdata.options[0].address, '192.168.1.1')"
+      ]
+    }
+  ],
+  "Cross_Field_Dependency_Violations": [
+    {
+      "description": "QTYPE=IXFR (251) without SOA serial in additional section",
+      "vector": [
+        "set_field(qtype, 251)",
+        "set_field(arcount, 0)"
+      ]
+    },
+    {
+      "description": "EDNS EXPIRE option without AXFR/IXFR query type",
+      "vector": [
+        "set_field(qtype, 1)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], expire)",
+        "set_field(additional[0].rdata.options[0].option_code, 9)"
+      ]
+    },
+    {
+      "description": "EDNS KEY-TAG option listing keys but QTYPE not DNSKEY",
+      "vector": [
+        "set_field(qtype, 1)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], key_tag)",
+        "set_field(additional[0].rdata.options[0].option_code, 14)"
+      ]
+    },
+    {
+      "description": "ECS scope prefix length non-zero but this is a query not response",
+      "vector": [
+        "set_field(qr, 0)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].scope_prefix_length, 24)"
+      ]
+    },
+    {
+      "description": "ZONEVERSION option without corresponding SOA query",
+      "vector": [
+        "set_field(qtype, 1)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], zoneversion)",
+        "set_field(additional[0].rdata.options[0].option_code, 19)"
+      ]
+    },
+    {
+      "description": "NSEC3 hash understood option (N3U) but not requesting DNSSEC records",
+      "vector": [
+        "set_field(qtype, 1)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.do, 0)",
+        "add_field(additional[0].rdata.options[0], n3u)",
+        "set_field(additional[0].rdata.options[0].option_code, 7)"
+      ]
+    }
+  ],
+  "Encoding_Logic_Contradictions": [
+    {
+      "description": "QNAME label declares length 10 but only 5 bytes of data present",
+      "vector": [
+        "set_field(qname.label[0].length, 10)",
+        "set_field(qname.label[0].data, 'hello')"
+      ]
+    },
+    {
+      "description": "Compression pointer points forward to data that doesn't exist yet",
+      "vector": [
+        "set_field(answer[0].name, 0xC0FF)",
+        "set_field(packet_length, 128)"
+      ]
+    },
+    {
+      "description": "RDLENGTH claims 100 bytes but RDATA only contains 20 bytes",
+      "vector": [
+        "set_field(ancount, 1)",
+        "set_field(answer[0].rdlength, 100)",
+        "set_field(answer[0].rdata, 'X' * 20)"
+      ]
+    },
+    {
+      "description": "Label length byte indicates 63 but followed immediately by another label byte",
+      "vector": [
+        "set_field(qname.label[0].length, 63)",
+        "set_field(qname.label[0].data, 'A' * 63)",
+        "set_field(qname.label[1].length, 63)",
+        "set_field(qname.label[1].data, 'B' * 63)",
+        "set_field(qname.label[2].length, 63)",
+        "set_field(qname.label[2].data, 'C' * 63)",
+        "set_field(qname.label[3].length, 63)",
+        "set_field(qname.label[3].data, 'D' * 63)"
+      ]
+    },
+    {
+      "description": "OPT RR RDLEN indicates 50 bytes of options but options list is empty",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].rdlength, 50)",
+        "set_field(additional[0].rdata, '')"
+      ]
+    },
+    {
+      "description": "CAA record declares Tag Length 5 but Tag string is 10 characters",
+      "vector": [
+        "set_field(ancount, 1)",
+        "set_field(answer[0].type, 257)",
+        "set_field(answer[0].rdata.caa.tag_length, 5)",
+        "set_field(answer[0].rdata.caa.tag, 'issuewild')"
+      ]
+    }
+  ],
+  "Multi_Option_Logical_Conflicts": [
+    {
+      "description": "Both COOKIE and EXPIRE options present but EXPIRE requires AXFR context",
+      "vector": [
+        "set_field(qtype, 1)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], cookie)",
+        "add_field(additional[0].rdata.options[1], expire)"
+      ]
+    },
+    {
+      "description": "Padding option before other options (should be last for proper padding)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], padding)",
+        "set_field(additional[0].rdata.options[0].option_code, 12)",
+        "add_field(additional[0].rdata.options[1], ecs)",
+        "set_field(additional[0].rdata.options[1].option_code, 8)"
+      ]
+    },
+    {
+      "description": "Multiple contradictory algorithm options (DAU, DHU, N3U) with empty lists",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], dau)",
+        "set_field(additional[0].rdata.options[0].list_length, 0)",
+        "add_field(additional[0].rdata.options[1], dhu)",
+        "set_field(additional[0].rdata.options[1].list_length, 0)",
+        "add_field(additional[0].rdata.options[2], n3u)",
+        "set_field(additional[0].rdata.options[2].list_length, 0)"
+      ]
+    },
+    {
+      "description": "ECS with full /32 address but EDE indicating network error",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].source_prefix_length, 32)",
+        "add_field(additional[0].rdata.options[1], ede)",
+        "set_field(additional[0].rdata.options[1].info_code, 20)"
+      ]
+    },
+    {
+      "description": "TCP keepalive timeout=0 with padding suggesting long connection",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], tcp_keepalive)",
+        "set_field(additional[0].rdata.options[0].timeout, 0)",
+        "add_field(additional[0].rdata.options[1], padding)",
+        "set_field(additional[0].rdata.options[1].option_length, 200)"
+      ]
+    }
+  ],
+  "Question_Answer_Contradictions": [
+    {
+      "description": "Query asks for A record but answer section contains AAAA record",
+      "vector": [
+        "set_field(qtype, 1)",
+        "set_field(ancount, 1)",
+        "set_field(answer[0].type, 28)"
+      ]
+    },
+    {
+      "description": "QNAME is example.com but answer RR NAME is different.com",
+      "vector": [
+        "set_field(qname, 'example.com')",
+        "set_field(ancount, 1)",
+        "set_field(answer[0].name, 'different.com')"
+      ]
+    },
+    {
+      "description": "QCLASS=IN (1) but answer RR has CLASS=CH (3)",
+      "vector": [
+        "set_field(qclass, 1)",
+        "set_field(ancount, 1)",
+        "set_field(answer[0].class, 3)"
+      ]
+    },
+    {
+      "description": "Query for CNAME but answer section has direct A record without CNAME chain",
+      "vector": [
+        "set_field(qtype, 5)",
+        "set_field(ancount, 1)",
+        "set_field(answer[0].type, 1)"
+      ]
+    },
+    {
+      "description": "Wildcard query (* ALL) but ANCOUNT=0 suggesting no records",
+      "vector": [
+        "set_field(qtype, 255)",
+        "set_field(qclass, 255)",
+        "set_field(ancount, 0)",
+        "set_field(qr, 1)",
+        "set_field(rcode, 0)"
+      ]
+    }
+  ],
+  "Authority_Section_Contradictions": [
+    {
+      "description": "NSCOUNT=5 claims 5 NS records but authority section is empty",
+      "vector": [
+        "set_field(nscount, 5)",
+        "set_field(authority_section_length, 0)"
+      ]
+    },
+    {
+      "description": "Authority section contains answer records (TYPE=A) instead of NS records",
+      "vector": [
+        "set_field(nscount, 1)",
+        "set_field(authority[0].type, 1)"
+      ]
+    },
+    {
+      "description": "SOA record in authority section but AA flag not set",
+      "vector": [
+        "set_field(aa, 0)",
+        "set_field(nscount, 1)",
+        "set_field(authority[0].type, 6)"
+      ]
+    },
+    {
+      "description": "Authority section has NS records pointing to QNAME itself (circular delegation)",
+      "vector": [
+        "set_field(qname, 'example.com')",
+        "set_field(nscount, 1)",
+        "set_field(authority[0].type, 2)",
+        "set_field(authority[0].rdata, 'example.com')"
+      ]
+    },
+    {
+      "description": "NSCOUNT=0 but RCODE=0 with empty answer suggests authority needed",
+      "vector": [
+        "set_field(qr, 1)",
+        "set_field(ancount, 0)",
+        "set_field(nscount, 0)",
+        "set_field(rcode, 0)",
+        "set_field(aa, 0)"
+      ]
+    }
+  ],
+  "DNSSEC_Logic_Contradictions": [
+    {
+      "description": "DO bit set requesting DNSSEC but QTYPE excludes signature records",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.do, 1)",
+        "set_field(qtype, 1)"
+      ]
+    },
+    {
+      "description": "AD flag claims authenticated data but no RRSIG records present",
+      "vector": [
+        "set_field(ad, 1)",
+        "set_field(qr, 1)",
+        "set_field(ancount, 1)",
+        "set_field(answer[0].type, 1)"
+      ]
+    },
+    {
+      "description": "Query requests DNSKEY (48) but CD=1 disables validation",
+      "vector": [
+        "set_field(qtype, 48)",
+        "set_field(cd, 1)"
+      ]
+    },
+    {
+      "description": "NSEC3 parameters requested but algorithm list empty in N3U option",
+      "vector": [
+        "set_field(qtype, 50)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], n3u)",
+        "set_field(additional[0].rdata.options[0].list_length, 0)"
+      ]
+    },
+    {
+      "description": "DS record query (43) but DHU option indicates no hash algorithms supported",
+      "vector": [
+        "set_field(qtype, 43)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], dhu)",
+        "set_field(additional[0].rdata.options[0].list_length, 0)"
+      ]
+    }
+  ],
+  "Transaction_Semantics_Contradictions": [
+    {
+      "description": "Transaction ID=0 in query followed by ID=65535 in implied context",
+      "vector": [
+        "set_field(id, 0)",
+        "set_field(qr, 0)"
+      ]
+    },
+    {
+      "description": "Retransmitted query (same ID) but different QNAME",
+      "vector": [
+        "set_field(id, 12345)",
+        "set_field(qname, 'example.com')",
+        "mark_as_retransmission(true)"
+      ]
+    },
+    {
+      "description": "Query with RD=0 (no recursion) to known recursive-only server",
+      "vector": [
+        "set_field(rd, 0)",
+        "set_field(destination, '8.8.8.8')"
+      ]
+    },
+    {
+      "description": "Follow-up query with TC=0 after receiving TC=1 response",
+      "vector": [
+        "set_field(tc, 0)",
+        "set_field(protocol, 'tcp')",
+        "mark_as_followup(true)"
+      ]
+    }
+  ],
+  "Class_Type_Semantic_Conflicts": [
+    {
+      "description": "QTYPE=PTR (12) in CLASS=IN but QNAME not in in-addr.arpa format",
+      "vector": [
+        "set_field(qtype, 12)",
+        "set_field(qclass, 1)",
+        "set_field(qname, 'example.com')"
+      ]
+    },
+    {
+      "description": "QTYPE=SOA (6) with QCLASS=* (ANY) which makes no semantic sense",
+      "vector": [
+        "set_field(qtype, 6)",
+        "set_field(qclass, 255)"
+      ]
+    },
+    {
+      "description": "CHAOS class (3) query for Internet-only record type like AAAA",
+      "vector": [
+        "set_field(qclass, 3)",
+        "set_field(qtype, 28)"
+      ]
+    },
+    {
+      "description": "Hesiod class (4) with modern DNSSEC record types",
+      "vector": [
+        "set_field(qclass, 4)",
+        "set_field(qtype, 46)"
+      ]
+    },
+    {
+      "description": "QTYPE=MAILA (254) obsolete query with modern EDNS extensions",
+      "vector": [
+        "set_field(qtype, 254)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)"
+      ]
+    }
+  ],
+  "Update_Message_Contradictions": [
+    {
+      "description": "UPDATE opcode (5) but QDCOUNT>1 violates zone section requirements",
+      "vector": [
+        "set_field(opcode, 5)",
+        "set_field(qdcount, 3)"
+      ]
+    },
+    {
+      "description": "UPDATE message with ZOCOUNT=0 (no zone specified)",
+      "vector": [
+        "set_field(opcode, 5)",
+        "set_field(qdcount, 0)"
+      ]
+    },
+    {
+      "description": "UPDATE with prerequisite section (PRCOUNT>0) but no update section (UPCOUNT=0)",
+      "vector": [
+        "set_field(opcode, 5)",
+        "set_field(qdcount, 1)",
+        "set_field(ancount, 5)",
+        "set_field(nscount, 0)"
+      ]
+    },
+    {
+      "description": "UPDATE message requests recursion (RD=1) which makes no sense",
+      "vector": [
+        "set_field(opcode, 5)",
+        "set_field(rd, 1)"
+      ]
+    },
+    {
+      "description": "UPDATE message with TC=1 but updates should fit in single message",
+      "vector": [
+        "set_field(opcode, 5)",
+        "set_field(tc, 1)"
+      ]
+    }
+  ],
+  "Zone_Transfer_Contradictions": [
+    {
+      "description": "AXFR query (252) over UDP instead of TCP",
+      "vector": [
+        "set_field(qtype, 252)",
+        "set_field(protocol, 'udp')"
+      ]
+    },
+    {
+      "description": "AXFR query with EDNS0 requesting fragmentation hints",
+      "vector": [
+        "set_field(qtype, 252)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].class, 512)"
+      ]
+    },
+    {
+      "description": "Zone transfer query with QCLASS=* (ANY) instead of specific class",
+      "vector": [
+        "set_field(qtype, 252)",
+        "set_field(qclass, 255)"
+      ]
+    }
+  ],
+  "Multicast_DNS_Contradictions": [
+    {
+      "description": "mDNS query with RA=1 which must be zero in mDNS (RFC 6762)",
+      "vector": [
+        "set_field(destination, '224.0.0.251')",
+        "set_field(ra, 1)"
+      ]
+    },
+    {
+      "description": "mDNS query with RD=1 which must not be set for multicast",
+      "vector": [
+        "set_field(destination, '224.0.0.251')",
+        "set_field(rd, 1)"
+      ]
+    },
+    {
+      "description": "mDNS query requesting recursion and authoritative answer simultaneously",
+      "vector": [
+        "set_field(destination, '224.0.0.251')",
+        "set_field(rd, 1)",
+        "set_field(aa, 1)"
+      ]
+    },
+    {
+      "description": "Unicast query to .local domain which should be multicast",
+      "vector": [
+        "set_field(qname, 'hostname.local')",
+        "set_field(destination, '8.8.8.8')"
+      ]
+    }
+  ],
+  "Compression_Pointer_Logic_Errors": [
+    {
+      "description": "Compression pointer chain depth exceeds 10 hops creating processing overhead",
+      "vector": [
+        "create_compression_chain(depth=15)"
+      ]
+    },
+    {
+      "description": "Compression pointer in answer pointing to question section which may be dropped",
+      "vector": [
+        "set_field(ancount, 1)",
+        "set_field(answer[0].name, 0xC00C)"
+      ]
+    },
+    {
+      "description": "Two compression pointers pointing to each other creating circular dependency",
+      "vector": [
+        "set_field(ancount, 2)",
+        "set_field(answer[0].name_at_offset_50, 0xC064)",
+        "set_field(answer[1].name_at_offset_100, 0xC032)"
+      ]
+    },
+    {
+      "description": "Compression pointer to offset 0 (points to ID field not domain name)",
+      "vector": [
+        "set_field(ancount, 1)",
+        "set_field(answer[0].name, 0xC000)"
+      ]
+    },
+    {
+      "description": "Compression pointer with offset exactly at packet boundary",
+      "vector": [
+        "set_field(ancount, 1)",
+        "set_field(answer[0].name, 0xC1FF)",
+        "set_field(packet_length, 512)"
+      ]
+    }
+  ],
+  "TTL_Semantics_Contradictions": [
+    {
+      "description": "Answer RR with TTL=0 but claiming to be authoritative (AA=1)",
+      "vector": [
+        "set_field(qr, 1)",
+        "set_field(aa, 1)",
+        "set_field(ancount, 1)",
+        "set_field(answer[0].ttl, 0)"
+      ]
+    },
+    {
+      "description": "SOA record with TTL=0 which makes no sense for zone authority",
+      "vector": [
+        "set_field(ancount, 1)",
+        "set_field(answer[0].type, 6)",
+        "set_field(answer[0].ttl, 0)"
+      ]
+    },
+    {
+      "description": "NS record with TTL=4294967295 (max) creating unrealistic caching",
+      "vector": [
+        "set_field(nscount, 1)",
+        "set_field(authority[0].type, 2)",
+        "set_field(authority[0].ttl, 4294967295)"
+      ]
+    },
+    {
+      "description": "RRSIG record TTL exceeds the TTL of signed RRset",
+      "vector": [
+        "set_field(ancount, 2)",
+        "set_field(answer[0].type, 1)",
+        "set_field(answer[0].ttl, 300)",
+        "set_field(answer[1].type, 46)",
+        "set_field(answer[1].ttl, 3600)"
+      ]
+    }
+  ],
+  "Opcode_Specific_Flag_Conflicts": [
+    {
+      "description": "STATUS query (Opcode=2) with AA=1 which is meaningless for status",
+      "vector": [
+        "set_field(opcode, 2)",
+        "set_field(aa, 1)"
+      ]
+    },
+    {
+      "description": "NOTIFY (Opcode=4) with RD=1 requesting recursion for notification",
+      "vector": [
+        "set_field(opcode, 4)",
+        "set_field(rd, 1)"
+      ]
+    },
+    {
+      "description": "DSO message (Opcode=6) with TC=1 but DSO uses session management",
+      "vector": [
+        "set_field(opcode, 6)",
+        "set_field(tc, 1)"
+      ]
+    },
+    {
+      "description": "IQUERY (Opcode=1, obsolete) with modern EDNS0 extensions",
+      "vector": [
+        "set_field(opcode, 1)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)"
+      ]
+    }
+  ],
+  "Cookie_Protocol_Contradictions": [
+    {
+      "description": "DNS COOKIE with client cookie length not equal to 8 bytes",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], cookie)",
+        "set_field(additional[0].rdata.options[0].client_cookie_length, 16)"
+      ]
+    },
+    {
+      "description": "Server cookie present in initial query without prior exchange",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], cookie)",
+        "set_field(additional[0].rdata.options[0].server_cookie_length, 16)"
+      ]
+    },
+    {
+      "description": "COOKIE option with total length < 16 bytes violating minimum",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], cookie)",
+        "set_field(additional[0].rdata.options[0].option_length, 10)"
+      ]
+    }
+  ],
+  "Message_Size_Logic_Errors": [
+    {
+      "description": "UDP query exceeding 512 bytes without EDNS0 declaration",
+      "vector": [
+        "set_field(packet_length, 600)",
+        "set_field(arcount, 0)"
+      ]
+    },
+    {
+      "description": "TC=1 in query claiming truncation before sending",
+      "vector": [
+        "set_field(qr, 0)",
+        "set_field(tc, 1)",
+        "set_field(packet_length, 200)"
+      ]
+    },
+    {
+      "description": "EDNS buffer size 65535 but actual response limited by packet length",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].class, 65535)",
+        "set_field(max_packet_length, 512)"
+      ]
+    }
+  ],
+  "Wildcard_Query_Contradictions": [
+    {
+      "description": "Wildcard in QNAME (*.example.com) but asking for SOA which shouldn't wildcard",
+      "vector": [
+        "set_field(qname, '*.example.com')",
+        "set_field(qtype, 6)"
+      ]
+    },
+    {
+      "description": "Multiple wildcards in single QNAME (*.*.example.com)",
+      "vector": [
+        "set_field(qname, '*.*.example.com')",
+        "set_field(qtype, 1)"
+      ]
+    },
+    {
+      "description": "Wildcard query with QCLASS=NONE which makes matching impossible",
+      "vector": [
+        "set_field(qname, '*.example.com')",
+        "set_field(qclass, 254)"
+      ]
+    }
+  ],
+  "Bidirectional_Dependency_Violations": [
+    {
+      "description": "Query requests CNAME expansion but RD=0 prevents resolver from following chain",
+      "vector": [
+        "set_field(qtype, 5)",
+        "set_field(rd, 0)"
+      ]
+    },
+    {
+      "description": "DNAME query without recursion to resolve substituted name",
+      "vector": [
+        "set_field(qtype, 39)",
+        "set_field(rd, 0)"
+      ]
+    },
+    {
+      "description": "MX query with RD=0 but MX records require A/AAAA resolution",
+      "vector": [
+        "set_field(qtype, 15)",
+        "set_field(rd, 0)",
+        "set_field(arcount, 0)"
+      ]
+    },
+    {
+      "description": "SRV query without recursion for target resolution",
+      "vector": [
+        "set_field(qtype, 33)",
+        "set_field(rd, 0)"
+      ]
+    },
+    {
+      "description": "NS query with RD=1 but NS records point to authoritative servers only",
+      "vector": [
+        "set_field(qtype, 2)",
+        "set_field(rd, 1)"
+      ]
+    },
+    {
+      "description": "Query for DNSSEC chain validation but CD=1 disables chain checking",
+      "vector": [
+        "set_field(qtype, 46)",
+        "set_field(cd, 1)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.do, 1)"
+      ]
+    }
+  ],
+  "Hierarchical_Namespace_Violations": [
+    {
+      "description": "Query for subdomain with parent zone marked as NXDOMAIN in cache",
+      "vector": [
+        "set_field(qname, 'nonexistent.parent.example.com')",
+        "set_field(qtype, 1)"
+      ]
+    },
+    {
+      "description": "Reverse DNS query with forward zone name format",
+      "vector": [
+        "set_field(qname, '192.168.1.1')",
+        "set_field(qtype, 12)",
+        "set_field(qclass, 1)"
+      ]
+    },
+    {
+      "description": "IPv6 reverse query in ip6.int instead of ip6.arpa (obsolete)",
+      "vector": [
+        "set_field(qname, '1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2.ip6.int')",
+        "set_field(qtype, 12)"
+      ]
+    },
+    {
+      "description": "Query for _tcp._udp service record (conflicting transport protocols)",
+      "vector": [
+        "set_field(qname, '_http._tcp._udp.example.com')",
+        "set_field(qtype, 33)"
+      ]
+    },
+    {
+      "description": "TLSA record query without _tcp/_udp prefix in name",
+      "vector": [
+        "set_field(qname, '_443.example.com')",
+        "set_field(qtype, 52)"
+      ]
+    }
+  ],
+  "Priority_Ordering_Contradictions": [
+    {
+      "description": "MX record with preference 0 and preference 65535 both in answer section",
+      "vector": [
+        "set_field(ancount, 2)",
+        "set_field(answer[0].type, 15)",
+        "set_field(answer[0].rdata.mx.preference, 0)",
+        "set_field(answer[1].type, 15)",
+        "set_field(answer[1].rdata.mx.preference, 65535)"
+      ]
+    },
+    {
+      "description": "SRV record with priority 0 and weight 0 (highest priority but no load balancing)",
+      "vector": [
+        "set_field(ancount, 1)",
+        "set_field(answer[0].type, 33)",
+        "set_field(answer[0].rdata.srv.priority, 0)",
+        "set_field(answer[0].rdata.srv.weight, 0)"
+      ]
+    },
+    {
+      "description": "Multiple SRV records with same priority but inconsistent weights",
+      "vector": [
+        "set_field(ancount, 3)",
+        "set_field(answer[0].type, 33)",
+        "set_field(answer[0].rdata.srv.priority, 10)",
+        "set_field(answer[0].rdata.srv.weight, 100)",
+        "set_field(answer[1].type, 33)",
+        "set_field(answer[1].rdata.srv.priority, 10)",
+        "set_field(answer[1].rdata.srv.weight, 0)",
+        "set_field(answer[2].type, 33)",
+        "set_field(answer[2].rdata.srv.priority, 10)",
+        "set_field(answer[2].rdata.srv.weight, 50)"
+      ]
+    },
+    {
+      "description": "NAPTR record with order 0 but replacement field is empty",
+      "vector": [
+        "set_field(ancount, 1)",
+        "set_field(answer[0].type, 35)",
+        "set_field(answer[0].rdata.naptr.order, 0)",
+        "set_field(answer[0].rdata.naptr.replacement, '')"
+      ]
+    }
+  ],
+  "Protocol_Version_Mismatches": [
+    {
+      "description": "Query for AAAA record (IPv6) but ECS option specifies IPv4 client subnet",
+      "vector": [
+        "set_field(qtype, 28)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].family, 1)",
+        "set_field(additional[0].rdata.options[0].address, '192.168.1.1')"
+      ]
+    },
+    {
+      "description": "A record query (IPv4) with IPv6 client subnet in ECS",
+      "vector": [
+        "set_field(qtype, 1)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].family, 2)",
+        "set_field(additional[0].rdata.options[0].address, '2001:db8::1')"
+      ]
+    },
+    {
+      "description": "IPv4-only server receiving IPv6 ECS option",
+      "vector": [
+        "set_field(qtype, 1)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].family, 2)",
+        "set_field(additional[0].rdata.options[0].source_prefix_length, 128)"
+      ]
+    },
+    {
+      "description": "EDNS version 255 with version 0 specific options like COOKIE",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.version, 255)",
+        "add_field(additional[0].rdata.options[0], cookie)"
+      ]
+    }
+  ],
+  "Cache_Coherency_Contradictions": [
+    {
+      "description": "Query with identical ID as previous but different QTYPE (cache poisoning attempt)",
+      "vector": [
+        "set_field(id, 12345)",
+        "set_field(qname, 'example.com')",
+        "set_field(qtype, 28)"
+      ]
+    },
+    {
+      "description": "Query with CD=1 but requesting cached authenticated data via AD=1",
+      "vector": [
+        "set_field(cd, 1)",
+        "set_field(ad, 1)"
+      ]
+    },
+    {
+      "description": "Query with TTL in question section (TTL only valid in RR answers)",
+      "vector": [
+        "set_field(question[0].ttl, 3600)"
+      ]
+    },
+    {
+      "description": "Negative cache query with QTYPE=ANY expecting NXDomain persistence",
+      "vector": [
+        "set_field(qtype, 255)",
+        "set_field(qclass, 1)"
+      ]
+    }
+  ],
+  "Security_Policy_Contradictions": [
+    {
+      "description": "Query requests DNSSEC validation (DO=1) from known non-DNSSEC zone",
+      "vector": [
+        "set_field(qname, 'unsigned-zone.example')",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.do, 1)"
+      ]
+    },
+    {
+      "description": "TLSA query without DO bit (DANE requires DNSSEC)",
+      "vector": [
+        "set_field(qtype, 52)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.do, 0)"
+      ]
+    },
+    {
+      "description": "Query for secure delegation (DS record) with CD=1 disabling checks",
+      "vector": [
+        "set_field(qtype, 43)",
+        "set_field(cd, 1)"
+      ]
+    },
+    {
+      "description": "CAA query without DNSSEC but expecting authenticated policy",
+      "vector": [
+        "set_field(qtype, 257)",
+        "set_field(arcount, 0)"
+      ]
+    },
+    {
+      "description": "Query from authenticated source but no TSIG signature present",
+      "vector": [
+        "set_field(qtype, 252)",
+        "set_field(arcount, 0)"
+      ]
+    }
+  ],
+  "Temporal_Window_Violations": [
+    {
+      "description": "RRSIG validity period in future but querying now",
+      "vector": [
+        "set_field(ancount, 1)",
+        "set_field(answer[0].type, 46)",
+        "set_field(answer[0].rdata.rrsig.inception, 'future_timestamp')",
+        "set_field(answer[0].rdata.rrsig.expiration, 'far_future_timestamp')"
+      ]
+    },
+    {
+      "description": "Query with EXPIRE option for zone that never expires",
+      "vector": [
+        "set_field(qtype, 252)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], expire)",
+        "set_field(additional[0].rdata.options[0].option_length, 0)"
+      ]
+    },
+    {
+      "description": "SOA serial number rollback (smaller than previous)",
+      "vector": [
+        "set_field(ancount, 1)",
+        "set_field(answer[0].type, 6)",
+        "set_field(answer[0].rdata.soa.serial, 1)"
+      ]
+    },
+    {
+      "description": "IXFR query with future SOA serial number",
+      "vector": [
+        "set_field(qtype, 251)",
+        "set_field(arcount, 1)",
+        "set_field(additional[0].type, 6)",
+        "set_field(additional[0].rdata.soa.serial, 4294967295)"
+      ]
+    }
+  ],
+  "Load_Balancing_Logic_Errors": [
+    {
+      "description": "All SRV records have weight 0 (no load balancing possible)",
+      "vector": [
+        "set_field(ancount, 3)",
+        "set_field(answer[0].type, 33)",
+        "set_field(answer[0].rdata.srv.weight, 0)",
+        "set_field(answer[1].type, 33)",
+        "set_field(answer[1].rdata.srv.weight, 0)",
+        "set_field(answer[2].type, 33)",
+        "set_field(answer[2].rdata.srv.weight, 0)"
+      ]
+    },
+    {
+      "description": "Single SRV record with priority 0 and weight 65535 (no alternatives)",
+      "vector": [
+        "set_field(ancount, 1)",
+        "set_field(answer[0].type, 33)",
+        "set_field(answer[0].rdata.srv.priority, 0)",
+        "set_field(answer[0].rdata.srv.weight, 65535)"
+      ]
+    },
+    {
+      "description": "Round-robin A records with vastly different TTLs causing desync",
+      "vector": [
+        "set_field(ancount, 3)",
+        "set_field(answer[0].type, 1)",
+        "set_field(answer[0].ttl, 60)",
+        "set_field(answer[1].type, 1)",
+        "set_field(answer[1].ttl, 3600)",
+        "set_field(answer[2].type, 1)",
+        "set_field(answer[2].ttl, 86400)"
+      ]
+    }
+  ],
+  "Referral_Chain_Contradictions": [
+    {
+      "description": "NS referral without glue records for out-of-bailiwick nameserver",
+      "vector": [
+        "set_field(qr, 1)",
+        "set_field(aa, 0)",
+        "set_field(ancount, 0)",
+        "set_field(nscount, 1)",
+        "set_field(authority[0].type, 2)",
+        "set_field(authority[0].rdata, 'ns.external.com'),",
+        "set_field(arcount, 0)"
+      ]
+    },
+    {
+      "description": "Referral to itself creating infinite delegation loop",
+      "vector": [
+        "set_field(qname, 'sub.example.com')",
+        "set_field(qr, 1)",
+        "set_field(nscount, 1)",
+        "set_field(authority[0].type, 2)",
+        "set_field(authority[0].name, 'example.com')",
+        "set_field(authority[0].rdata, 'sub.example.com')"
+      ]
+    },
+    {
+      "description": "Glue record IP version mismatch with query type",
+      "vector": [
+        "set_field(qtype, 28)",
+        "set_field(nscount, 1)",
+        "set_field(arcount, 1)",
+        "set_field(additional[0].type, 1)"
+      ]
+    },
+    {
+      "description": "Referral with AA=1 claiming authority but providing delegation",
+      "vector": [
+        "set_field(qr, 1)",
+        "set_field(aa, 1)",
+        "set_field(ancount, 0)",
+        "set_field(nscount, 1)",
+        "set_field(authority[0].type, 2)"
+      ]
+    }
+  ],
+  "DNSSEC_Chain_Logic_Errors": [
+    {
+      "description": "DS record query to child zone instead of parent",
+      "vector": [
+        "set_field(qname, 'child.example.com')",
+        "set_field(qtype, 43)",
+        "set_field(destination, 'child-ns.example.com')"
+      ]
+    },
+    {
+      "description": "DNSKEY query with KSK/ZSK confusion (requesting wrong key type)",
+      "vector": [
+        "set_field(qtype, 48)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], key_tag)",
+        "set_field(additional[0].rdata.options[0].key_tags, [0])"
+      ]
+    },
+    {
+      "description": "CDS/CDNSKEY query to authoritative server with CD=1 (defeats purpose)",
+      "vector": [
+        "set_field(qtype, 59)",
+        "set_field(cd, 1)"
+      ]
+    },
+    {
+      "description": "RRSIG query without specifying type covered",
+      "vector": [
+        "set_field(qtype, 46)",
+        "set_field(qclass, 255)"
+      ]
+    }
+  ],
+  "Service_Discovery_Contradictions": [
+    {
+      "description": "SRV query with port 0 in QNAME (invalid service port)",
+      "vector": [
+        "set_field(qname, '_http._tcp.0.example.com')",
+        "set_field(qtype, 33)"
+      ]
+    },
+    {
+      "description": "SRV query for service without protocol designation",
+      "vector": [
+        "set_field(qname, '_http.example.com')",
+        "set_field(qtype, 33)"
+      ]
+    },
+    {
+      "description": "PTR query in service discovery context without _services label",
+      "vector": [
+        "set_field(qname, '_tcp.local')",
+        "set_field(qtype, 12)"
+      ]
+    },
+    {
+      "description": "NAPTR query with invalid service field syntax",
+      "vector": [
+        "set_field(qtype, 35)",
+        "set_field(ancount, 1)",
+        "set_field(answer[0].rdata.naptr.service, 'invalid+service')"
+      ]
+    }
+  ],
+  "Internationalization_Contradictions": [
+    {
+      "description": "IDN query with Punycode in QNAME but QCLASS=CH (incompatible)",
+      "vector": [
+        "set_field(qname, 'xn--e1afmkfd.xn--p1ai')",
+        "set_field(qclass, 3)"
+      ]
+    },
+    {
+      "description": "Mixed ASCII and UTF-8 in label without proper encoding",
+      "vector": [
+        "set_field(qname.label[0].data, 'test\\xc3\\xa9example')",
+        "set_field(qname.label[0].length, 12)"
+      ]
+    },
+    {
+      "description": "Punycode prefix (xn--) in non-IDN context",
+      "vector": [
+        "set_field(qname, 'xn--test.example.com')",
+        "set_field(qtype, 12)"
+      ]
+    },
+    {
+      "description": "Uppercase in Punycode label (violates Punycode spec)",
+      "vector": [
+        "set_field(qname, 'XN--E1AFMKFD.example.com')",
+        "set_field(qtype, 1)"
+      ]
+    }
+  ],
+  "Transport_Layer_Misalignments": [
+    {
+      "description": "UDP query with length prefix (TCP-style framing)",
+      "vector": [
+        "set_field(protocol, 'udp')",
+        "prepend_length_field(true)"
+      ]
+    },
+    {
+      "description": "TCP query without 2-byte length prefix",
+      "vector": [
+        "set_field(protocol, 'tcp')",
+        "omit_length_field(true)"
+      ]
+    },
+    {
+      "description": "DoT query without TLS encryption indicators in EDNS",
+      "vector": [
+        "set_field(protocol, 'dot')",
+        "set_field(arcount, 0)"
+      ]
+    },
+    {
+      "description": "DoH query with UDP-specific options in HTTP POST",
+      "vector": [
+        "set_field(protocol, 'doh')",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].class, 512)"
+      ]
+    },
+    {
+      "description": "Query over QUIC without proper stream identification",
+      "vector": [
+        "set_field(protocol, 'doq')",
+        "set_field(stream_id, -1)"
+      ]
+    }
+  ],
+  "Anycast_Consistency_Violations": [
+    {
+      "description": "Query to anycast address expecting stateful response",
+      "vector": [
+        "set_field(destination, '8.8.8.8')",
+        "set_field(qtype, 251)",
+        "set_field(expects_stateful, true)"
+      ]
+    },
+    {
+      "description": "TCP continuation to different anycast node without context",
+      "vector": [
+        "set_field(protocol, 'tcp')",
+        "set_field(destination, 'anycast_address')",
+        "set_field(continuation_of, 'previous_query')"
+      ]
+    },
+    {
+      "description": "Cookie validation across anycast nodes with different secrets",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], cookie)",
+        "set_field(destination, 'anycast_ip')"
+      ]
+    }
+  ],
+  "Rate_Limiting_Evasion_Patterns": [
+    {
+      "description": "Identical query with randomized capitalization (0x20 encoding)",
+      "vector": [
+        "set_field(qname, 'ExAmPlE.CoM')",
+        "set_field(id, 12345)"
+      ]
+    },
+    {
+      "description": "Query with maximum EDNS padding to inflate traffic",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], padding)",
+        "set_field(additional[0].rdata.options[0].option_length, 1000)"
+      ]
+    },
+    {
+      "description": "Rapid-fire queries with incrementing IDs but same QNAME",
+      "vector": [
+        "set_field(id, 'sequential')",
+        "set_field(qname, 'target.example.com')",
+        "set_field(rate, 'maximum')"
+      ]
+    },
+    {
+      "description": "Query with ECS from spoofed subnet to bypass geo-restrictions",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].address, 'target_geo_ip')"
+      ]
+    }
+  ],
+  "Amplification_Attack_Patterns": [
+    {
+      "description": "Query for ANY with minimal request but maximum response",
+      "vector": [
+        "set_field(qtype, 255)",
+        "set_field(qname, 'large-zone.example.com')",
+        "set_field(source_ip, 'spoofed')"
+      ]
+    },
+    {
+      "description": "DNSSEC ANY query expecting multiple RRSIG records",
+      "vector": [
+        "set_field(qtype, 255)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.do, 1)",
+        "set_field(additional[0].class, 4096)"
+      ]
+    },
+    {
+      "description": "TXT query to domain with large TXT records (amplification)",
+      "vector": [
+        "set_field(qtype, 16)",
+        "set_field(qname, 'large-txt.example.com')"
+      ]
+    },
+    {
+      "description": "DNSKEY query to zone with many signing keys",
+      "vector": [
+        "set_field(qtype, 48)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].class, 4096)"
+      ]
+    }
+  ],
+  "Privacy_Leakage_Contradictions": [
+    {
+      "description": "ECS option with full /32 client address (defeats privacy)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].source_prefix_length, 32)",
+        "set_field(additional[0].rdata.options[0].address, 'specific_client_ip')"
+      ]
+    },
+    {
+      "description": "Query over DoH but with plaintext SNI leaking domain",
+      "vector": [
+        "set_field(protocol, 'doh')",
+        "set_field(tls_sni, 'target-domain.com')"
+      ]
+    },
+    {
+      "description": "Padding option with predictable pattern revealing query info",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], padding)",
+        "set_field(additional[0].rdata.options[0].pattern, 'predictable')"
+      ]
+    },
+    {
+      "description": "Query ID sequential allowing correlation of user queries",
+      "vector": [
+        "set_field(id, 'sequential_counter')"
+      ]
+    }
+  ],
+  "Stub_Resolver_Violations": [
+    {
+      "description": "Stub resolver setting AA flag in query (only recursive resolvers should)",
+      "vector": [
+        "set_field(aa, 1)",
+        "set_field(source_type, 'stub_resolver')"
+      ]
+    },
+    {
+      "description": "Stub resolver requesting no recursion (RD=0)",
+      "vector": [
+        "set_field(rd, 0)",
+        "set_field(source_type, 'stub_resolver')",
+        "set_field(destination, 'recursive_resolver')"
+      ]
+    },
+    {
+      "description": "Stub resolver including authority section in query",
+      "vector": [
+        "set_field(nscount, 1)",
+        "set_field(source_type, 'stub_resolver')"
+      ]
+    },
+    {
+      "description": "Stub resolver with TC=1 before receiving any response",
+      "vector": [
+        "set_field(tc, 1)",
+        "set_field(qr, 0)",
+        "set_field(source_type, 'stub_resolver')"
+      ]
+    }
+  ],
+  "Forwarding_Loop_Patterns": [
+    {
+      "description": "Query forwarded back to originating resolver (loop detection failure)",
+      "vector": [
+        "set_field(source_ip, 'resolver_a')",
+        "set_field(destination, 'resolver_a')"
+      ]
+    },
+    {
+      "description": "Recursive query with hop count exceeding reasonable limit",
+      "vector": [
+        "set_field(rd, 1)",
+        "set_field(hop_count, 50)"
+      ]
+    },
+    {
+      "description": "Query with EDNS option indicating already visited resolver chain",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], custom_chain_option)"
+      ]
+    }
+  ],
+  "Obsolete_Feature_Contradictions": [
+    {
+      "description": "MAILA query (obsolete) with DNSSEC validation requested",
+      "vector": [
+        "set_field(qtype, 254)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.do, 1)"
+      ]
+    },
+    {
+      "description": "MD record query (obsolete type 3) in modern context",
+      "vector": [
+        "set_field(qtype, 3)",
+        "set_field(qclass, 1)"
+      ]
+    },
+    {
+      "description": "NULL record query (obsolete type 10) with EDNS",
+      "vector": [
+        "set_field(qtype, 10)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)"
+      ]
+    }
+  ],
+  "Meta_Query_Contradictions": [
+    {
+      "description": "OPT query (QTYPE=41) which should never appear in question section",
+      "vector": [
+        "set_field(qtype, 41)",
+        "set_field(qclass, 1)"
+      ]
+    },
+    {
+      "description": "Query asking for TSIG record type (should only be in additional)",
+      "vector": [
+        "set_field(qtype, 250)",
+        "set_field(qclass, 255)"
+      ]
+    },
+    {
+      "description": "Query for TKEY record in question section",
+      "vector": [
+        "set_field(qtype, 249)",
+        "set_field(qclass, 1)"
+      ]
+    },
+    {
+      "description": "Query for * (ANY) in non-IN class creating ambiguity",
+      "vector": [
+        "set_field(qtype, 255)",
+        "set_field(qclass, 3)"
+      ]
+    }
+  ],
+  "Split_Horizon_Logic_Errors": [
+    {
+      "description": "Internal query with ECS indicating external client subnet",
+      "vector": [
+        "set_field(source_ip, '10.0.0.1')",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].address, '8.8.8.8')"
+      ]
+    },
+    {
+      "description": "External query requesting internal zone with no VPN context",
+      "vector": [
+        "set_field(qname, 'internal.corp.local')",
+        "set_field(source_ip, 'external_public_ip')"
+      ]
+    },
+    {
+      "description": "Query for split-horizon domain without view identification",
+      "vector": [
+        "set_field(qname, 'shared.example.com')",
+        "set_field(arcount, 0)"
+      ]
+    }
+  ],
+  "Transaction_Authentication_Conflicts": [
+    {
+      "description": "TSIG-secured query with CD=1 (disabling validation defeats TSIG purpose)",
+      "vector": [
+        "set_field(cd, 1)",
+        "set_field(arcount, 1)",
+        "set_field(additional[0].type, 250)"
+      ]
+    },
+    {
+      "description": "TSIG signature with wrong key algorithm for zone policy",
+      "vector": [
+        "set_field(arcount, 1)",
+        "set_field(additional[0].type, 250)",
+        "set_field(additional[0].rdata.tsig.algorithm, 'hmac-md5')"
+      ]
+    },
+    {
+      "description": "SIG(0) signature on query with QR=1 (response flag)",
+      "vector": [
+        "set_field(qr, 1)",
+        "set_field(arcount, 1)",
+        "set_field(additional[0].type, 24)"
+      ]
+    },
+    {
+      "description": "Query with both TSIG and SIG(0) (conflicting authentication methods)",
+      "vector": [
+        "set_field(arcount, 2)",
+        "set_field(additional[0].type, 250)",
+        "set_field(additional[1].type, 24)"
+      ]
+    }
+  ],
+  "Resource_Record_Set_Violations": [
+    {
+      "description": "RRset with mixed TTL values (violates RRset coherency)",
+      "vector": [
+        "set_field(ancount, 3)",
+        "set_field(answer[0].type, 1)",
+        "set_field(answer[0].ttl, 300)",
+        "set_field(answer[1].type, 1)",
+        "set_field(answer[1].ttl, 600)",
+        "set_field(answer[2].type, 1)",
+        "set_field(answer[2].ttl, 900)"
+      ]
+    },
+    {
+      "description": "RRset with mixed CLASS values (invalid RRset)",
+      "vector": [
+        "set_field(ancount, 2)",
+        "set_field(answer[0].type, 1)",
+        "set_field(answer[0].class, 1)",
+        "set_field(answer[1].type, 1)",
+        "set_field(answer[1].class, 3)"
+      ]
+    },
+    {
+      "description": "CNAME with other records at same name (CNAME exclusivity violation)",
+      "vector": [
+        "set_field(ancount, 2)",
+        "set_field(answer[0].type, 5)",
+        "set_field(answer[0].name, 'www.example.com')",
+        "set_field(answer[1].type, 1)",
+        "set_field(answer[1].name, 'www.example.com')"
+      ]
+    },
+    {
+      "description": "DNAME with NS record at same name (delegation conflict)",
+      "vector": [
+        "set_field(ancount, 2)",
+        "set_field(answer[0].type, 39)",
+        "set_field(answer[1].type, 2)"
+      ]
+    }
+  ],
+  "Malformed_Label_Encoding_Contradictions": [
+    {
+      "description": "QNAME label length byte 0x3F (63) followed immediately by compression pointer",
+      "vector": [
+        "set_field(qname.label[0].length, 63)",
+        "set_field(qname.label[0].data, 'A' * 63)",
+        "set_field(qname.label[1], 0xC00C)"
+      ]
+    },
+    {
+      "description": "QNAME with label length 0 in middle of name (premature termination)",
+      "vector": [
+        "set_field(qname.label[0].length, 4)",
+        "set_field(qname.label[0].data, 'test')",
+        "set_field(qname.label[1].length, 0)",
+        "set_field(qname.label[2].length, 3)",
+        "set_field(qname.label[2].data, 'com')"
+      ]
+    },
+    {
+      "description": "QNAME label with length 255 claiming full byte range",
+      "vector": [
+        "set_field(qname.label[0].length, 255)",
+        "set_field(qname.label[0].data, 'X' * 100)"
+      ]
+    },
+    {
+      "description": "QNAME with alternating valid and invalid length bytes",
+      "vector": [
+        "set_field(qname.label[0].length, 5)",
+        "set_field(qname.label[0].data, 'hello')",
+        "set_field(qname.label[1].length, 192)",
+        "set_field(qname.label[2].length, 4)",
+        "set_field(qname.label[2].data, 'test')"
+      ]
+    },
+    {
+      "description": "QNAME label claiming length 10 but data contains null bytes",
+      "vector": [
+        "set_field(qname.label[0].length, 10)",
+        "set_field(qname.label[0].data, 'test\\x00\\x00data')"
+      ]
+    },
+    {
+      "description": "QNAME with label length byte 0x40 (bit 6 set, invalid pattern)",
+      "vector": [
+        "set_field(qname.label[0].length, 0x40)"
+      ]
+    },
+    {
+      "description": "QNAME with label length byte 0x80 (bit 7 set only, invalid)",
+      "vector": [
+        "set_field(qname.label[0].length, 0x80)"
+      ]
+    },
+    {
+      "description": "QNAME with label length byte 0xBF (both bits 6-7 set to 10, invalid)",
+      "vector": [
+        "set_field(qname.label[0].length, 0xBF)"
+      ]
+    },
+    {
+      "description": "QNAME label sequence without any terminating root label",
+      "vector": [
+        "set_field(qname.label[0].length, 7)",
+        "set_field(qname.label[0].data, 'example')",
+        "set_field(qname.label[1].length, 3)",
+        "set_field(qname.label[1].data, 'com')",
+        "omit_field(qname.root_label)"
+      ]
+    },
+    {
+      "description": "QNAME with embedded compression pointer mid-label",
+      "vector": [
+        "set_field(qname.label[0].length, 10)",
+        "set_field(qname.label[0].data, 'test\\xC0\\x0Cdata')"
+      ]
+    }
+  ],
+  "Pathological_Compression_Patterns": [
+    {
+      "description": "Query with compression pointer offset pointing to middle of previous label",
+      "vector": [
+        "set_field(qname.label[0].length, 10)",
+        "set_field(qname.label[0].data, 'hellothere')",
+        "set_field(qname.label[1], 0xC00F)"
+      ]
+    },
+    {
+      "description": "Compression pointer pointing to another compression pointer (double indirection)",
+      "vector": [
+        "set_field(qname.label[0], 0xC020)",
+        "set_field(offset_0x0020, 0xC030)"
+      ]
+    },
+    {
+      "description": "Compression pointer chain with 50 levels of indirection",
+      "vector": [
+        "create_compression_chain(depth=50, all_forward_references=true)"
+      ]
+    },
+    {
+      "description": "Compression pointer to offset 1 (points into header, not DNS name)",
+      "vector": [
+        "set_field(qname.label[0], 0xC001)"
+      ]
+    },
+    {
+      "description": "Compression pointer with offset exceeding 14-bit range (0x3FFF+1)",
+      "vector": [
+        "set_field(qname.label[0], 0xFFFF)"
+      ]
+    },
+    {
+      "description": "Multiple compression pointers all pointing to same invalid offset",
+      "vector": [
+        "set_field(qname.label[0], 0xC0AA)",
+        "set_field(question[0].additional_label, 0xC0AA)"
+      ]
+    },
+    {
+      "description": "Compression pointer with offset pointing to RCODE field in header",
+      "vector": [
+        "set_field(qname.label[0], 0xC003)"
+      ]
+    },
+    {
+      "description": "Forward-pointing compression pointer (offset beyond current position)",
+      "vector": [
+        "set_field(qname.label[0]_at_offset_20, 0xC0FF)",
+        "set_field(packet_length, 100)"
+      ]
+    },
+    {
+      "description": "Compression pointer loop with 3 pointers forming triangle",
+      "vector": [
+        "set_field(offset_0x0020, 0xC030)",
+        "set_field(offset_0x0030, 0xC040)",
+        "set_field(offset_0x0040, 0xC020)"
+      ]
+    },
+    {
+      "description": "Compression pointer offset aligned to odd boundary causing misalignment",
+      "vector": [
+        "set_field(qname.label[0], 0xC00D)"
+      ]
+    }
+  ],
+  "Question_Section_Structural_Anomalies": [
+    {
+      "description": "QDCOUNT=5 but only 1 question actually present in packet",
+      "vector": [
+        "set_field(qdcount, 5)",
+        "add_field(question[0], qname='test.com')",
+        "omit_field(question[1])",
+        "omit_field(question[2])",
+        "omit_field(question[3])",
+        "omit_field(question[4])"
+      ]
+    },
+    {
+      "description": "Question section with QTYPE field missing",
+      "vector": [
+        "set_field(qdcount, 1)",
+        "set_field(question[0].qname, 'example.com')",
+        "omit_field(question[0].qtype)"
+      ]
+    },
+    {
+      "description": "Question section with QCLASS field missing",
+      "vector": [
+        "set_field(qdcount, 1)",
+        "set_field(question[0].qname, 'example.com')",
+        "set_field(question[0].qtype, 1)",
+        "omit_field(question[0].qclass)"
+      ]
+    },
+    {
+      "description": "Question with QTYPE=0 (reserved/invalid type code)",
+      "vector": [
+        "set_field(qtype, 0)",
+        "set_field(qclass, 1)"
+      ]
+    },
+    {
+      "description": "Question with QCLASS=0 (reserved/invalid class code)",
+      "vector": [
+        "set_field(qtype, 1)",
+        "set_field(qclass, 0)"
+      ]
+    },
+    {
+      "description": "QDCOUNT=0 with ANCOUNT>0 in query (answers without questions)",
+      "vector": [
+        "set_field(qr, 0)",
+        "set_field(qdcount, 0)",
+        "set_field(ancount, 3)"
+      ]
+    },
+    {
+      "description": "Question section longer than declared QDCOUNT suggests",
+      "vector": [
+        "set_field(qdcount, 1)",
+        "add_field(question[0], qname='test1.com')",
+        "add_field(question[1], qname='test2.com')",
+        "add_field(question[2], qname='test3.com')"
+      ]
+    },
+    {
+      "description": "QTYPE field with high byte set (beyond standard range 0-255)",
+      "vector": [
+        "set_field(qtype, 0x0100)"
+      ]
+    },
+    {
+      "description": "QCLASS field with both bytes 0xFF (special ANY with extra bits)",
+      "vector": [
+        "set_field(qclass, 0xFFFF)"
+      ]
+    },
+    {
+      "description": "Multiple questions with QDCOUNT=1 (count mismatch)",
+      "vector": [
+        "set_field(qdcount, 1)",
+        "add_field(question[0], qname='test1.com')",
+        "add_field(question[1], qname='test2.com')"
+      ]
+    }
+  ],
+  "EDNS_Buffer_Size_Exploits": [
+    {
+      "description": "EDNS UDP payload size set to 1 byte (impossibly small)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].class, 1)"
+      ]
+    },
+    {
+      "description": "EDNS UDP payload size oscillating between queries (1 then 65535)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].class, 1)",
+        "set_field(query_sequence, alternating)"
+      ]
+    },
+    {
+      "description": "EDNS payload size smaller than actual query packet size",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].class, 200)",
+        "set_field(actual_packet_size, 600)"
+      ]
+    },
+    {
+      "description": "EDNS with UDP payload size 65535 over UDP (max fragmentation)",
+      "vector": [
+        "set_field(protocol, 'udp')",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].class, 65535)"
+      ]
+    },
+    {
+      "description": "EDNS buffer size prime number testing parser edge cases",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].class, 32767)"
+      ]
+    },
+    {
+      "description": "EDNS payload size exactly at MTU boundary (1472 for Ethernet)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].class, 1472)"
+      ]
+    },
+    {
+      "description": "EDNS payload size with pattern 0xAAAA (all alternating bits)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].class, 0xAAAA)"
+      ]
+    }
+  ],
+  "EDNS_Option_Structural_Malformations": [
+    {
+      "description": "EDNS option with OPTION-LENGTH claiming 100 bytes but only 10 present",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], custom)",
+        "set_field(additional[0].rdata.options[0].option_length, 100)",
+        "set_field(additional[0].rdata.options[0].data, 'X' * 10)"
+      ]
+    },
+    {
+      "description": "EDNS option with unrecognized OPTION-CODE (testing Must-Be-Zero handling)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], unknown)",
+        "set_field(additional[0].rdata.options[0].option_code, 999)"
+      ]
+    },
+    {
+      "description": "EDNS options list with gap (option[0] and option[2], missing option[1])",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], cookie)",
+        "add_field(additional[0].rdata.options[2], padding)",
+        "omit_field(additional[0].rdata.options[1])"
+      ]
+    },
+    {
+      "description": "EDNS option with OPTION-LENGTH=0 but option data present",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], custom)",
+        "set_field(additional[0].rdata.options[0].option_length, 0)",
+        "set_field(additional[0].rdata.options[0].data, 'unexpected_data')"
+      ]
+    },
+    {
+      "description": "EDNS COOKIE option with client cookie all zeros",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], cookie)",
+        "set_field(additional[0].rdata.options[0].client_cookie, '\\x00' * 8)"
+      ]
+    },
+    {
+      "description": "EDNS COOKIE option with client cookie all 0xFF",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], cookie)",
+        "set_field(additional[0].rdata.options[0].client_cookie, '\\xFF' * 8)"
+      ]
+    },
+    {
+      "description": "EDNS ECS with source prefix length 0 (no client subnet info)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].source_prefix_length, 0)"
+      ]
+    },
+    {
+      "description": "EDNS ECS with IPv4 source prefix length 33 (exceeds 32-bit)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].family, 1)",
+        "set_field(additional[0].rdata.options[0].source_prefix_length, 33)"
+      ]
+    },
+    {
+      "description": "EDNS ECS with IPv6 source prefix length 129 (exceeds 128-bit)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].family, 2)",
+        "set_field(additional[0].rdata.options[0].source_prefix_length, 129)"
+      ]
+    },
+    {
+      "description": "EDNS ECS with ADDRESS field length not matching prefix length",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].source_prefix_length, 24)",
+        "set_field(additional[0].rdata.options[0].address, '192.168.1.1.1.1')"
+      ]
+    },
+    {
+      "description": "EDNS Padding with non-zero bytes (should be zero padding)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], padding)",
+        "set_field(additional[0].rdata.options[0].data, 'AAAAAAAA')"
+      ]
+    },
+    {
+      "description": "EDNS KEY-TAG with empty key tag list",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], key_tag)",
+        "set_field(additional[0].rdata.options[0].option_length, 0)"
+      ]
+    },
+    {
+      "description": "EDNS DAU/DHU/N3U options with LIST-LENGTH not matching actual list",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], dau)",
+        "set_field(additional[0].rdata.options[0].list_length, 10)",
+        "set_field(additional[0].rdata.options[0].alg_codes, [8, 13])"
+      ]
+    },
+    {
+      "description": "EDNS EDE with INFO-CODE but no EXTRA-TEXT (unusual but valid edge)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ede)",
+        "set_field(additional[0].rdata.options[0].info_code, 18)",
+        "set_field(additional[0].rdata.options[0].option_length, 2)"
+      ]
+    }
+  ],
+  "EDNS_TTL_Field_Abuses": [
+    {
+      "description": "OPT RR with EXTENDED-RCODE=255 (maximum value)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.extended_rcode, 255)"
+      ]
+    },
+    {
+      "description": "OPT RR with VERSION and EXTENDED-RCODE both maxed (255,255)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.extended_rcode, 255)",
+        "set_field(additional[0].ttl.version, 255)"
+      ]
+    },
+    {
+      "description": "OPT RR with DO bit and all Z bits set (0x8FFF in flags)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.do, 1)",
+        "set_field(additional[0].ttl.z, 0x7FFF)"
+      ]
+    },
+    {
+      "description": "OPT RR TTL field with bit pattern 0xAAAAAAAA (alternating)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl_raw, 0xAAAAAAAA)"
+      ]
+    },
+    {
+      "description": "OPT RR TTL field with bit pattern 0x55555555 (alternating opposite)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl_raw, 0x55555555)"
+      ]
+    },
+    {
+      "description": "OPT RR with VERSION incremented by 1 each query (version probing)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.version, incrementing)"
+      ]
+    }
+  ],
+  "Header_Field_Bit_Manipulation": [
+    {
+      "description": "Query with all header flags set to 0 (0x0000 in flags field)",
+      "vector": [
+        "set_field(flags_raw, 0x0000)"
+      ]
+    },
+    {
+      "description": "Query with alternating bit pattern in flags (0xAAAA)",
+      "vector": [
+        "set_field(flags_raw, 0xAAAA)"
+      ]
+    },
+    {
+      "description": "Query with only reserved Z bit set (0x0040)",
+      "vector": [
+        "set_field(flags_raw, 0x0040)"
+      ]
+    },
+    {
+      "description": "Query with Opcode bits set to 0b1111 (all bits in opcode field)",
+      "vector": [
+        "set_field(opcode, 15)",
+        "set_field(qr, 0)"
+      ]
+    },
+    {
+      "description": "Query with RCODE bits all set (0x000F in lower bits)",
+      "vector": [
+        "set_field(rcode, 15)"
+      ]
+    },
+    {
+      "description": "Query with RA set in query context (0x0080)",
+      "vector": [
+        "set_field(qr, 0)",
+        "set_field(ra, 1)"
+      ]
+    },
+    {
+      "description": "Query flags with only QR bit clear, all others set",
+      "vector": [
+        "set_field(flags_raw, 0x7FFF)"
+      ]
+    }
+  ],
+  "Count_Field_Integer_Boundaries": [
+    {
+      "description": "QDCOUNT set to 32768 (0x8000, testing signed/unsigned handling)",
+      "vector": [
+        "set_field(qdcount, 32768)"
+      ]
+    },
+    {
+      "description": "ANCOUNT set to 65534 (0xFFFE, one less than max)",
+      "vector": [
+        "set_field(ancount, 65534)"
+      ]
+    },
+    {
+      "description": "NSCOUNT and ARCOUNT both set to 32767 (0x7FFF)",
+      "vector": [
+        "set_field(nscount, 32767)",
+        "set_field(arcount, 32767)"
+      ]
+    },
+    {
+      "description": "All count fields set to prime number 257",
+      "vector": [
+        "set_field(qdcount, 257)",
+        "set_field(ancount, 257)",
+        "set_field(nscount, 257)",
+        "set_field(arcount, 257)"
+      ]
+    },
+    {
+      "description": "QDCOUNT=1, but ANCOUNT=65535 (extreme ratio)",
+      "vector": [
+        "set_field(qdcount, 1)",
+        "set_field(ancount, 65535)"
+      ]
+    },
+    {
+      "description": "Count fields with Fibonacci sequence (1,1,2,3)",
+      "vector": [
+        "set_field(qdcount, 1)",
+        "set_field(ancount, 1)",
+        "set_field(nscount, 2)",
+        "set_field(arcount, 3)"
+      ]
+    },
+    {
+      "description": "ARCOUNT=1 claiming OPT but NSCOUNT=65535 claiming authority records",
+      "vector": [
+        "set_field(nscount, 65535)",
+        "set_field(arcount, 1)"
+      ]
+    }
+  ],
+  "QNAME_Special_Character_Injection": [
+    {
+      "description": "QNAME with embedded newline character (\\n) in label",
+      "vector": [
+        "set_field(qname.label[0].length, 8)",
+        "set_field(qname.label[0].data, 'test\\nname')"
+      ]
+    },
+    {
+      "description": "QNAME with embedded carriage return (\\r) in label",
+      "vector": [
+        "set_field(qname.label[0].length, 8)",
+        "set_field(qname.label[0].data, 'test\\rname')"
+      ]
+    },
+    {
+      "description": "QNAME with embedded tab character (\\t) in label",
+      "vector": [
+        "set_field(qname.label[0].length, 8)",
+        "set_field(qname.label[0].data, 'test\\tname')"
+      ]
+    },
+    {
+      "description": "QNAME with all printable ASCII characters in label",
+      "vector": [
+        "set_field(qname.label[0].length, 63)",
+        "set_field(qname.label[0].data, '!\"#$%&\\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ')"
+      ]
+    },
+    {
+      "description": "QNAME with high-bit-set bytes (0x80-0xFF) without UTF-8 validity",
+      "vector": [
+        "set_field(qname.label[0].length, 10)",
+        "set_field(qname.label[0].data, '\\x80\\x81\\x82\\x83\\x84\\x85\\x86\\x87\\x88\\x89')"
+      ]
+    },
+    {
+      "description": "QNAME with backslash characters (escape sequence confusion)",
+      "vector": [
+        "set_field(qname.label[0].length, 10)",
+        "set_field(qname.label[0].data, 'test\\\\name')"
+      ]
+    },
+    {
+      "description": "QNAME with SQL injection pattern in label",
+      "vector": [
+        "set_field(qname.label[0].length, 20)",
+        "set_field(qname.label[0].data, '\\'; DROP TABLE dns--')"
+      ]
+    },
+    {
+      "description": "QNAME with XML special characters (<>&\"')",
+      "vector": [
+        "set_field(qname.label[0].length, 10)",
+        "set_field(qname.label[0].data, '<test>&\"\\'')"
+      ]
+    },
+    {
+      "description": "QNAME with format string specifiers (%s%n%x)",
+      "vector": [
+        "set_field(qname.label[0].length, 12)",
+        "set_field(qname.label[0].data, 'test%s%n%xfmt')"
+      ]
+    },
+    {
+      "description": "QNAME with directory traversal pattern (../)",
+      "vector": [
+        "set_field(qname.label[0].length, 15)",
+        "set_field(qname.label[0].data, '../../../etc')"
+      ]
+    },
+    {
+      "description": "QNAME label with only spaces (0x20)",
+      "vector": [
+        "set_field(qname.label[0].length, 10)",
+        "set_field(qname.label[0].data, '          ')"
+      ]
+    },
+    {
+      "description": "QNAME with Unicode normalization issues (combining characters)",
+      "vector": [
+        "set_field(qname.label[0].length, 10)",
+        "set_field(qname.label[0].data, 'café\\u0301')"
+      ]
+    }
+  ],
+  "Protocol_State_Machine_Violations": [
+    {
+      "description": "Query with opcode=6 (DSO) but non-zero question count",
+      "vector": [
+        "set_field(opcode, 6)",
+        "set_field(qdcount, 1)",
+        "set_field(ancount, 0)",
+        "set_field(nscount, 0)",
+        "set_field(arcount, 0)"
+      ]
+    },
+    {
+      "description": "Query requesting zone transfer (AXFR) with QDCOUNT>1",
+      "vector": [
+        "set_field(qtype, 252)",
+        "set_field(qdcount, 5)"
+      ]
+    },
+    {
+      "description": "UPDATE query (opcode=5) with standard query structure",
+      "vector": [
+        "set_field(opcode, 5)",
+        "set_field(qdcount, 3)",
+        "set_field(ancount, 0)",
+        "set_field(nscount, 0)"
+      ]
+    },
+    {
+      "description": "Query with NOTIFY opcode but multiple questions",
+      "vector": [
+        "set_field(opcode, 4)",
+        "set_field(qdcount, 10)"
+      ]
+    },
+    {
+      "description": "Query combining features from multiple opcodes",
+      "vector": [
+        "set_field(opcode, 0)",
+        "set_field(qdcount, 0)",
+        "set_field(ancount, 5)",
+        "set_field(nscount, 5)"
+      ]
+    }
+  ],
+  "Packet_Boundary_Exploits": [
+    {
+      "description": "Query claiming to be 1 byte total length",
+      "vector": [
+        "set_field(packet_length, 1)"
+      ]
+    },
+    {
+      "description": "Query with length field claiming 0 bytes",
+      "vector": [
+        "set_field(packet_length, 0)"
+      ]
+    },
+    {
+      "description": "UDP query exactly 512 bytes but no EDNS (old limit edge)",
+      "vector": [
+        "set_field(protocol, 'udp')",
+        "set_field(packet_length, 512)",
+        "set_field(arcount, 0)"
+      ]
+    },
+    {
+      "description": "UDP query of 513 bytes without EDNS (exceeds classic limit by 1)",
+      "vector": [
+        "set_field(protocol, 'udp')",
+        "set_field(packet_length, 513)",
+        "set_field(arcount, 0)"
+      ]
+    },
+    {
+      "description": "Query with TCP length prefix not matching actual packet length",
+      "vector": [
+        "set_field(protocol, 'tcp')",
+        "set_field(tcp_length_prefix, 1000)",
+        "set_field(actual_packet_length, 100)"
+      ]
+    },
+    {
+      "description": "Query with packet data extending beyond declared length",
+      "vector": [
+        "set_field(packet_length, 100)",
+        "append_extra_bytes(50)"
+      ]
+    },
+    {
+      "description": "Query with negative TCP length prefix (testing integer handling)",
+      "vector": [
+        "set_field(protocol, 'tcp')",
+        "set_field(tcp_length_prefix, -1)"
+      ]
+    }
+  ],
+  "Recursive_Structure_Attacks": [
+    {
+      "description": "QNAME with maximum nesting (127 labels of length 1)",
+      "vector": [
+        "create_qname_max_labels(127)"
+      ]
+    },
+    {
+      "description": "Compression pointer chain creating stack depth of 200",
+      "vector": [
+        "create_compression_chain(depth=200)"
+      ]
+    },
+    {
+      "description": "Multiple levels of label nesting approaching 255 octet total limit",
+      "vector": [
+        "set_field(qname, 'a' * 60 + '.' + 'b' * 60 + '.' + 'c' * 60 + '.' + 'd' * 60 + '.e')"
+      ]
+    }
+  ],
+  "Mixed_Version_Feature_Conflicts": [
+    {
+      "description": "EDNS0 features with claim of EDNS version 1 support",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.version, 1)",
+        "add_field(additional[0].rdata.options[0], padding)"
+      ]
+    },
+    {
+      "description": "Query using obsolete CLASS values with modern EDNS",
+      "vector": [
+        "set_field(qclass, 4)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)"
+      ]
+    }
+  ],
+  "Label_Boundary_Exploitation": [
+    {
+      "description": "QNAME with label length 62 followed immediately by label length 63 (maximum adjacency)",
+      "vector": [
+        "set_field(qname.label[0].length, 62)",
+        "set_field(qname.label[0].data, 'A' * 62)",
+        "set_field(qname.label[1].length, 63)",
+        "set_field(qname.label[1].data, 'B' * 63)"
+      ]
+    },
+    {
+      "description": "QNAME with single character labels repeated 100 times",
+      "vector": [
+        "create_qname_pattern(label_length=1, label_count=100)"
+      ]
+    },
+    {
+      "description": "QNAME label length byte 0x3F (63) but data is only 32 bytes",
+      "vector": [
+        "set_field(qname.label[0].length, 63)",
+        "set_field(qname.label[0].data, 'X' * 32)"
+      ]
+    },
+    {
+      "description": "QNAME with label declaring length 50 but contains compression pointer at byte 25",
+      "vector": [
+        "set_field(qname.label[0].length, 50)",
+        "set_field(qname.label[0].data, 'A' * 24 + '\\xC0\\x0C' + 'B' * 24)"
+      ]
+    },
+    {
+      "description": "QNAME with label length exactly at 64 boundary (invalid)",
+      "vector": [
+        "set_field(qname.label[0].length, 64)",
+        "set_field(qname.label[0].data, 'M' * 64)"
+      ]
+    },
+    {
+      "description": "QNAME labels with alternating lengths 1,2,3,4...63",
+      "vector": [
+        "create_qname_ascending_lengths(start=1, end=63)"
+      ]
+    },
+    {
+      "description": "QNAME with label starting at offset 255 in packet",
+      "vector": [
+        "position_label_at_offset(255)"
+      ]
+    },
+    {
+      "description": "QNAME label with length 63 containing only null bytes",
+      "vector": [
+        "set_field(qname.label[0].length, 63)",
+        "set_field(qname.label[0].data, '\\x00' * 63)"
+      ]
+    },
+    {
+      "description": "QNAME with two consecutive labels both claiming length 63",
+      "vector": [
+        "set_field(qname.label[0].length, 63)",
+        "set_field(qname.label[0].data, 'P' * 63)",
+        "set_field(qname.label[1].length, 63)",
+        "set_field(qname.label[1].data, 'Q' * 63)",
+        "set_field(qname.label[2].length, 0)"
+      ]
+    },
+    {
+      "description": "QNAME label with length claiming 10 but data contains only compression pointer",
+      "vector": [
+        "set_field(qname.label[0].length, 10)",
+        "set_field(qname.label[0].data, '\\xC0\\x0C')"
+      ]
+    }
+  ],
+  "Integer_Overflow_Boundary_Probes": [
+    {
+      "description": "RDLENGTH in OPT RR set to 65535 (max uint16)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].rdlength, 65535)"
+      ]
+    },
+    {
+      "description": "Query with ID field set to 65535 (max transaction ID)",
+      "vector": [
+        "set_field(id, 65535)"
+      ]
+    },
+    {
+      "description": "EDNS option with OPTION-LENGTH of 65535",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], custom)",
+        "set_field(additional[0].rdata.options[0].option_length, 65535)"
+      ]
+    },
+    {
+      "description": "Query with all 16-bit fields set to 32767 (max int16)",
+      "vector": [
+        "set_field(id, 32767)",
+        "set_field(qdcount, 32767)",
+        "set_field(ancount, 32767)",
+        "set_field(nscount, 32767)",
+        "set_field(arcount, 32767)"
+      ]
+    },
+    {
+      "description": "Query with all 16-bit fields set to 32768 (int16 overflow boundary)",
+      "vector": [
+        "set_field(id, 32768)",
+        "set_field(qdcount, 32768)",
+        "set_field(ancount, 32768)",
+        "set_field(nscount, 32768)",
+        "set_field(arcount, 32768)"
+      ]
+    },
+    {
+      "description": "QTYPE and QCLASS both set to 65535",
+      "vector": [
+        "set_field(qtype, 65535)",
+        "set_field(qclass, 65535)"
+      ]
+    },
+    {
+      "description": "ECS source prefix length set to 255 (exceeds IP address bits)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].source_prefix_length, 255)"
+      ]
+    },
+    {
+      "description": "TCP length prefix claiming packet is 65535 bytes",
+      "vector": [
+        "set_field(protocol, 'tcp')",
+        "set_field(tcp_length_prefix, 65535)"
+      ]
+    },
+    {
+      "description": "EDNS buffer size and RDLEN both at maximum (65535)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].class, 65535)",
+        "set_field(additional[0].rdlength, 65535)"
+      ]
+    }
+  ],
+  "Bit_Pattern_Fuzzing": [
+    {
+      "description": "QNAME label with bit pattern 0x55 repeated (01010101)",
+      "vector": [
+        "set_field(qname.label[0].length, 32)",
+        "set_field(qname.label[0].data, '\\x55' * 32)"
+      ]
+    },
+    {
+      "description": "QNAME label with walking bit pattern (0x01,0x02,0x04,0x08...)",
+      "vector": [
+        "set_field(qname.label[0].length, 8)",
+        "set_field(qname.label[0].data, '\\x01\\x02\\x04\\x08\\x10\\x20\\x40\\x80')"
+      ]
+    },
+    {
+      "description": "Query flags with single bit walking pattern (testing each bit)",
+      "vector": [
+        "set_field(flags_raw, 0x0001)"
+      ]
+    },
+    {
+      "description": "QNAME with De Bruijn sequence for byte boundary detection",
+      "vector": [
+        "set_field(qname.label[0].length, 16)",
+        "set_field(qname.label[0].data, '\\x00\\x01\\x02\\x04\\x08\\x11\\x23\\x47\\x8F\\x1F\\x3E\\x7D\\xFB\\xF6\\xED\\xDB')"
+      ]
+    },
+    {
+      "description": "Transaction ID with all bits in upper byte set (0xFF00)",
+      "vector": [
+        "set_field(id, 0xFF00)"
+      ]
+    },
+    {
+      "description": "Transaction ID with all bits in lower byte set (0x00FF)",
+      "vector": [
+        "set_field(id, 0x00FF)"
+      ]
+    },
+    {
+      "description": "QTYPE with only MSB set (0x8000)",
+      "vector": [
+        "set_field(qtype, 0x8000)"
+      ]
+    },
+    {
+      "description": "EDNS flags with bit pattern forming prime number (0x0035)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.z, 0x0035)"
+      ]
+    }
+  ],
+  "Packet_Fragmentation_Edge_Cases": [
+    {
+      "description": "Query designed to fragment exactly at QNAME boundary",
+      "vector": [
+        "set_field(qname.length, 500)",
+        "position_at_fragment_boundary(true)"
+      ]
+    },
+    {
+      "description": "Query with EDNS suggesting MTU size but packet exceeds it",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].class, 1280)",
+        "set_field(packet_length, 2000)"
+      ]
+    },
+    {
+      "description": "UDP query of exactly 1232 bytes (IPv6 minimum MTU - headers)",
+      "vector": [
+        "set_field(protocol, 'udp')",
+        "set_field(packet_length, 1232)"
+      ]
+    },
+    {
+      "description": "Query designed to split header across IP fragments",
+      "vector": [
+        "force_fragmentation_at_offset(6)"
+      ]
+    },
+    {
+      "description": "Query with padding to force specific fragment count",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], padding)",
+        "set_field(additional[0].rdata.options[0].option_length, 3000)"
+      ]
+    }
+  ],
+  "QNAME_Encoding_Corner_Cases": [
+    {
+      "description": "QNAME with Punycode prefix but invalid encoding after (xn--invalid)",
+      "vector": [
+        "set_field(qname, 'xn--zzz999.com')"
+      ]
+    },
+    {
+      "description": "QNAME with mixed case Punycode prefix (XN--test vs xn--test)",
+      "vector": [
+        "set_field(qname, 'XN--MüNCHEN.de')"
+      ]
+    },
+    {
+      "description": "QNAME with underscore in invalid position (not service record)",
+      "vector": [
+        "set_field(qname, '_invalid_position.example.com')"
+      ]
+    },
+    {
+      "description": "QNAME with trailing dot but no root label (malformed FQDN)",
+      "vector": [
+        "set_field(qname, 'example.com.')",
+        "omit_field(qname.root_label)"
+      ]
+    },
+    {
+      "description": "QNAME with double dot (empty label in middle)",
+      "vector": [
+        "set_field(qname, 'example..com')"
+      ]
+    },
+    {
+      "description": "QNAME with leading dot (.example.com)",
+      "vector": [
+        "set_field(qname, '.example.com')"
+      ]
+    },
+    {
+      "description": "QNAME with hyphen in TLD position (-.com)",
+      "vector": [
+        "set_field(qname, 'example.-.com')"
+      ]
+    },
+    {
+      "description": "QNAME with numeric-only TLD (example.123)",
+      "vector": [
+        "set_field(qname, 'example.123')"
+      ]
+    },
+    {
+      "description": "QNAME with all hyphens in label (------)",
+      "vector": [
+        "set_field(qname.label[0].length, 10)",
+        "set_field(qname.label[0].data, '----------')"
+      ]
+    },
+    {
+      "description": "QNAME with label starting and ending with hyphen (-test-)",
+      "vector": [
+        "set_field(qname, '-example-.com')"
+      ]
+    },
+    {
+      "description": "QNAME with whitespace in label (test name.com)",
+      "vector": [
+        "set_field(qname.label[0].length, 9)",
+        "set_field(qname.label[0].data, 'test name')"
+      ]
+    },
+    {
+      "description": "QNAME with asterisk not in leftmost position (sub.*.example.com)",
+      "vector": [
+        "set_field(qname, 'sub.*.example.com')"
+      ]
+    },
+    {
+      "description": "QNAME with multiple asterisks (*.*.example.com)",
+      "vector": [
+        "set_field(qname, '*.*.example.com')"
+      ]
+    }
+  ],
+  "EDNS_Option_Ordering_Violations": [
+    {
+      "description": "EDNS options with decreasing option codes (reverse numerical order)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ede)",
+        "set_field(additional[0].rdata.options[0].option_code, 15)",
+        "add_field(additional[0].rdata.options[1], cookie)",
+        "set_field(additional[0].rdata.options[1].option_code, 10)",
+        "add_field(additional[0].rdata.options[2], ecs)",
+        "set_field(additional[0].rdata.options[2].option_code, 8)"
+      ]
+    },
+    {
+      "description": "EDNS padding option at the beginning instead of end",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], padding)",
+        "set_field(additional[0].rdata.options[0].option_code, 12)",
+        "add_field(additional[0].rdata.options[1], cookie)",
+        "set_field(additional[0].rdata.options[1].option_code, 10)"
+      ]
+    },
+    {
+      "description": "EDNS options with duplicate option codes",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], cookie)",
+        "set_field(additional[0].rdata.options[0].option_code, 10)",
+        "add_field(additional[0].rdata.options[1], cookie)",
+        "set_field(additional[0].rdata.options[1].option_code, 10)"
+      ]
+    },
+    {
+      "description": "EDNS options with non-contiguous option codes (8,10,15, missing 9,11-14)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].option_code, 8)",
+        "add_field(additional[0].rdata.options[1], cookie)",
+        "set_field(additional[0].rdata.options[1].option_code, 10)",
+        "add_field(additional[0].rdata.options[2], ede)",
+        "set_field(additional[0].rdata.options[2].option_code, 15)"
+      ]
+    },
+    {
+      "description": "EDNS option list with single option having code 65535 (max)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], unknown)",
+        "set_field(additional[0].rdata.options[0].option_code, 65535)"
+      ]
+    }
+  ],
+  "Malformed_Service_Record_Patterns": [
+    {
+      "description": "QNAME for SRV with port 65536 (overflow) (_service._tcp.65536.domain)",
+      "vector": [
+        "set_field(qname, '_http._tcp.65536.example.com')",
+        "set_field(qtype, 33)"
+      ]
+    },
+    {
+      "description": "QNAME for SRV without underscore prefix (service.tcp.domain)",
+      "vector": [
+        "set_field(qname, 'http.tcp.example.com')",
+        "set_field(qtype, 33)"
+      ]
+    },
+    {
+      "description": "QNAME for SRV with invalid protocol (_service._xyz.domain)",
+      "vector": [
+        "set_field(qname, '_http._xyz.example.com')",
+        "set_field(qtype, 33)"
+      ]
+    },
+    {
+      "description": "QNAME for TLSA without port number (_tcp.domain)",
+      "vector": [
+        "set_field(qname, '_tcp.example.com')",
+        "set_field(qtype, 52)"
+      ]
+    },
+    {
+      "description": "QNAME for TLSA with invalid port format (_abc._tcp.domain)",
+      "vector": [
+        "set_field(qname, '_abc._tcp.example.com')",
+        "set_field(qtype, 52)"
+      ]
+    }
+  ],
+  "Reverse_DNS_Malformations": [
+    {
+      "description": "PTR query with forward domain name instead of in-addr.arpa",
+      "vector": [
+        "set_field(qname, 'example.com')",
+        "set_field(qtype, 12)"
+      ]
+    },
+    {
+      "description": "PTR query with malformed IP in in-addr.arpa (5 octets)",
+      "vector": [
+        "set_field(qname, '1.2.3.4.5.in-addr.arpa')",
+        "set_field(qtype, 12)"
+      ]
+    },
+    {
+      "description": "PTR query with octet value >255 (256.168.192.10.in-addr.arpa)",
+      "vector": [
+        "set_field(qname, '10.192.168.256.in-addr.arpa')",
+        "set_field(qtype, 12)"
+      ]
+    },
+    {
+      "description": "PTR query with non-numeric octets (abc.def.ghi.jkl.in-addr.arpa)",
+      "vector": [
+        "set_field(qname, 'jkl.ghi.def.abc.in-addr.arpa')",
+        "set_field(qtype, 12)"
+      ]
+    },
+    {
+      "description": "IPv6 PTR query with incomplete nibbles in ip6.arpa",
+      "vector": [
+        "set_field(qname, '1.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa')",
+        "set_field(qtype, 12)"
+      ]
+    },
+    {
+      "description": "IPv6 PTR query with non-hex characters in ip6.arpa",
+      "vector": [
+        "set_field(qname, 'g.h.i.j.k.l.m.n.o.p.q.r.s.t.u.v.w.x.y.z.0.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa')",
+        "set_field(qtype, 12)"
+      ]
+    },
+    {
+      "description": "PTR query with mixed case in-addr.ARPA",
+      "vector": [
+        "set_field(qname, '1.168.192.10.IN-ADDR.ARPA')",
+        "set_field(qtype, 12)"
+      ]
+    }
+  ],
+  "DNSSEC_Algorithm_Confusion": [
+    {
+      "description": "DAU option listing algorithm 0 (reserved/invalid)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], dau)",
+        "set_field(additional[0].rdata.options[0].alg_codes, [0])"
+      ]
+    },
+    {
+      "description": "DAU option listing algorithm 255 (reserved)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], dau)",
+        "set_field(additional[0].rdata.options[0].alg_codes, [255])"
+      ]
+    },
+    {
+      "description": "DHU option listing hash algorithm 0 (reserved)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], dhu)",
+        "set_field(additional[0].rdata.options[0].alg_codes, [0])"
+      ]
+    },
+    {
+      "description": "N3U option listing NSEC3 hash algorithm >1 (only SHA-1 defined)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], n3u)",
+        "set_field(additional[0].rdata.options[0].alg_codes, [5])"
+      ]
+    },
+    {
+      "description": "DAU option listing deprecated algorithm 1 (RSA/MD5)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], dau)",
+        "set_field(additional[0].rdata.options[0].alg_codes, [1])"
+      ]
+    },
+    {
+      "description": "KEY-TAG option with tag value 0",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], key_tag)",
+        "set_field(additional[0].rdata.options[0].key_tags, [0])"
+      ]
+    },
+    {
+      "description": "KEY-TAG option with tag value 65535 (max)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], key_tag)",
+        "set_field(additional[0].rdata.options[0].key_tags, [65535])"
+      ]
+    }
+  ],
+  "Query_Type_Class_Impossible_Combinations": [
+    {
+      "description": "QTYPE=IXFR (251) with QCLASS=CH (3)",
+      "vector": [
+        "set_field(qtype, 251)",
+        "set_field(qclass, 3)"
+      ]
+    },
+    {
+      "description": "QTYPE=AXFR (252) with QCLASS=HS (4)",
+      "vector": [
+        "set_field(qtype, 252)",
+        "set_field(qclass, 4)"
+      ]
+    },
+    {
+      "description": "QTYPE=TKEY (249) in question section",
+      "vector": [
+        "set_field(qtype, 249)",
+        "set_field(qclass, 255)"
+      ]
+    },
+    {
+      "description": "QTYPE=URI (256) with QCLASS=* (255)",
+      "vector": [
+        "set_field(qtype, 256)",
+        "set_field(qclass, 255)"
+      ]
+    },
+    {
+      "description": "QTYPE for Internet-only record in CLASS=CH (TXT in CHAOS)",
+      "vector": [
+        "set_field(qtype, 28)",
+        "set_field(qclass, 3)"
+      ]
+    }
+  ],
+  "Pathological_QNAME_Patterns": [
+    {
+      "description": "QNAME with all labels exactly 63 bytes creating maximum size name",
+      "vector": [
+        "set_field(qname, 'A' * 63 + '.' + 'B' * 63 + '.' + 'C' * 63 + '.' + 'D' * 63)"
+      ]
+    },
+    {
+      "description": "QNAME alternating between 1-byte and 63-byte labels",
+      "vector": [
+        "set_field(qname, 'a.' + 'B' * 63 + '.c.' + 'D' * 63 + '.e')"
+      ]
+    },
+    {
+      "description": "QNAME with 100 single-character labels (a.b.c.d.e...)",
+      "vector": [
+        "create_qname_single_char_labels(100)"
+      ]
+    },
+    {
+      "description": "QNAME with label containing every ASCII printable character",
+      "vector": [
+        "set_field(qname.label[0].length, 63)",
+        "set_field(qname.label[0].data, '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvw')"
+      ]
+    },
+    {
+      "description": "QNAME with palindromic label structure (aba.cdc.aba)",
+      "vector": [
+        "set_field(qname, 'aba.cdc.aba.com')"
+      ]
+    },
+    {
+      "description": "QNAME with exponentially increasing label lengths (1,2,4,8,16,32)",
+      "vector": [
+        "set_field(qname.label[0].length, 1)",
+        "set_field(qname.label[1].length, 2)",
+        "set_field(qname.label[2].length, 4)",
+        "set_field(qname.label[3].length, 8)",
+        "set_field(qname.label[4].length, 16)",
+        "set_field(qname.label[5].length, 32)"
+      ]
+    },
+    {
+      "description": "QNAME with Fibonacci sequence label lengths (1,1,2,3,5,8,13...)",
+      "vector": [
+        "create_qname_fibonacci_lengths()"
+      ]
+    }
+  ],
+  "Timing_Attack_Patterns": [
+    {
+      "description": "Query with QNAME designed to maximize hash collision probability",
+      "vector": [
+        "set_field(qname, 'hash-collision-test-00000000.example.com')"
+      ]
+    },
+    {
+      "description": "Query with compression pointer requiring maximum dereferencing time",
+      "vector": [
+        "create_compression_chain(depth=100, optimize_for_slowness=true)"
+      ]
+    },
+    {
+      "description": "Query with QNAME causing maximum cache lookup time",
+      "vector": [
+        "set_field(qname, 'verylonglabeldesignedtomaximizecachehittime' + '.com')"
+      ]
+    },
+    {
+      "description": "Query alternating between cached and uncached names rapidly",
+      "vector": [
+        "set_field(qname, 'alternating-pattern-12345.example.com')",
+        "set_field(rate, 'burst')"
+      ]
+    }
+  ],
+  "Memory_Exhaustion_Patterns": [
+    {
+      "description": "Query claiming ARCOUNT of 65535 with minimal actual data",
+      "vector": [
+        "set_field(arcount, 65535)",
+        "add_field(additional[0], opt_rr)"
+      ]
+    },
+    {
+      "description": "Query with EDNS RDLEN claiming maximum but minimal options",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].rdlength, 65535)",
+        "add_field(additional[0].rdata.options[0], padding)",
+        "set_field(additional[0].rdata.options[0].option_length, 10)"
+      ]
+    },
+    {
+      "description": "Query with QDCOUNT=1000 forcing parser to allocate structures",
+      "vector": [
+        "set_field(qdcount, 1000)"
+      ]
+    },
+    {
+      "description": "Query with multiple EDNS options each claiming large lengths",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], custom)",
+        "set_field(additional[0].rdata.options[0].option_length, 10000)",
+        "add_field(additional[0].rdata.options[1], custom)",
+        "set_field(additional[0].rdata.options[1].option_length, 10000)"
+      ]
+    }
+  ],
+  "Parser_State_Confusion": [
+    {
+      "description": "Query with packet ending abruptly mid-QNAME label",
+      "vector": [
+        "set_field(qname.label[0].length, 50)",
+        "set_field(qname.label[0].data, 'ABCDE')",
+        "truncate_packet_here()"
+      ]
+    },
+    {
+      "description": "Query with packet ending after QTYPE but before QCLASS",
+      "vector": [
+        "set_field(qdcount, 1)",
+        "set_field(question[0].qname, 'test.com')",
+        "set_field(question[0].qtype, 1)",
+        "truncate_after_field(qtype)"
+      ]
+    },
+    {
+      "description": "Query with OPT RR header complete but RDATA truncated",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].rdlength, 100)",
+        "truncate_after_field(rdlength)"
+      ]
+    },
+    {
+      "description": "Query with compression pointer pointing beyond packet end",
+      "vector": [
+        "set_field(qname.label[0], 0xC1FF)",
+        "set_field(packet_length, 200)"
+      ]
+    },
+    {
+      "description": "Query with EDNS option OPTION-LENGTH extending beyond packet",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], custom)",
+        "set_field(additional[0].rdata.options[0].option_length, 1000)",
+        "set_field(packet_length, 100)"
+      ]
+    }
+  ],
+  "Unicode_Normalization_Attacks": [
+    {
+      "description": "QNAME with Unicode combining characters causing normalization issues",
+      "vector": [
+        "set_field(qname.label[0].length, 20)",
+        "set_field(qname.label[0].data, 'cafe\\u0301\\u0302\\u0303.com')"
+      ]
+    },
+    {
+      "description": "QNAME with homograph attack using Cyrillic characters",
+      "vector": [
+        "set_field(qname.label[0].length, 15)",
+        "set_field(qname.label[0].data, '\\u0430\\u0440\\u0440\\u043b\\u0435.com')"
+      ]
+    },
+    {
+      "description": "QNAME with right-to-left override character (U+202E)",
+      "vector": [
+        "set_field(qname.label[0].length, 18)",
+        "set_field(qname.label[0].data, 'test\\u202Emalicious.com')"
+      ]
+    },
+    {
+      "description": "QNAME with zero-width joiner/non-joiner characters",
+      "vector": [
+        "set_field(qname.label[0].length, 16)",
+        "set_field(qname.label[0].data, 'te\\u200Cst\\u200Dname.com')"
+      ]
+    },
+    {
+      "description": "QNAME with mixed scripts (Latin + Arabic + Chinese)",
+      "vector": [
+        "set_field(qname.label[0].length, 25)",
+        "set_field(qname.label[0].data, 'test\\u0627\\u4E2Dname.com')"
+      ]
+    },
+    {
+      "description": "QNAME with surrogate pair characters",
+      "vector": [
+        "set_field(qname.label[0].length, 20)",
+        "set_field(qname.label[0].data, 'test\\uD800\\uDC00name.com')"
+      ]
+    },
+    {
+      "description": "QNAME with overlong UTF-8 encoding",
+      "vector": [
+        "set_field(qname.label[0].length, 15)",
+        "set_field(qname.label[0].data, '\\xC0\\x80test.com')"
+      ]
+    },
+    {
+      "description": "QNAME with mixed normalized and denormalized forms",
+      "vector": [
+        "set_field(qname.label[0].length, 20)",
+        "set_field(qname.label[0].data, '\\u00E9cafe\\u0065\\u0301.com')"
+      ]
+    }
+  ],
+  "Protocol_Downgrade_Attempts": [
+    {
+      "description": "Query over TCP but formatted as UDP (no length prefix)",
+      "vector": [
+        "set_field(protocol, 'tcp')",
+        "omit_field(tcp_length_prefix)"
+      ]
+    },
+    {
+      "description": "Query claiming EDNS version 1 but using version 0 features",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.version, 1)",
+        "add_field(additional[0].rdata.options[0], cookie)"
+      ]
+    },
+    {
+      "description": "Query with EDNS version 0 but claiming incompatibility via RCODE",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.version, 0)",
+        "set_field(additional[0].ttl.extended_rcode, 1)"
+      ]
+    },
+    {
+      "description": "Query without EDNS but using extended RCODE values",
+      "vector": [
+        "set_field(rcode, 16)",
+        "set_field(arcount, 0)"
+      ]
+    }
+  ],
+  "Cryptographic_Boundary_Probing": [
+    {
+      "description": "COOKIE option with client cookie containing only cryptographic weak values",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], cookie)",
+        "set_field(additional[0].rdata.options[0].client_cookie, '\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00')"
+      ]
+    },
+    {
+      "description": "COOKIE option with client cookie being sequential counter",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], cookie)",
+        "set_field(additional[0].rdata.options[0].client_cookie, '\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x07')"
+      ]
+    },
+    {
+      "description": "COOKIE option with server cookie timestamp in far future",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], cookie)",
+        "set_field(additional[0].rdata.options[0].server_cookie, '\\xFF\\xFF\\xFF\\xFF\\xFF\\xFF\\xFF\\xFF')"
+      ]
+    },
+    {
+      "description": "Transaction ID set to increment by 1 each query (predictable)",
+      "vector": [
+        "set_field(id, 'sequential_increment')"
+      ]
+    },
+    {
+      "description": "Transaction ID with entropy only in lower 8 bits",
+      "vector": [
+        "set_field(id, 'pattern_0x00XX')"
+      ]
+    }
+  ],
+  "State_Machine_Edge_Cases": [
+    {
+      "description": "Query with UPDATE opcode but ZOCOUNT=0 (no zone specified)",
+      "vector": [
+        "set_field(opcode, 5)",
+        "set_field(qdcount, 0)",
+        "set_field(ancount, 1)",
+        "set_field(nscount, 1)"
+      ]
+    },
+    {
+      "description": "Query with NOTIFY opcode but empty question section",
+      "vector": [
+        "set_field(opcode, 4)",
+        "set_field(qdcount, 0)"
+      ]
+    },
+    {
+      "description": "Query with DSO opcode but containing standard question",
+      "vector": [
+        "set_field(opcode, 6)",
+        "set_field(qdcount, 1)",
+        "add_field(question[0].qname, 'test.com')"
+      ]
+    },
+    {
+      "description": "Query with STATUS opcode but non-empty sections",
+      "vector": [
+        "set_field(opcode, 2)",
+        "set_field(qdcount, 1)",
+        "set_field(ancount, 1)"
+      ]
+    },
+    {
+      "description": "Query with standard opcode but UPDATE-style sections",
+      "vector": [
+        "set_field(opcode, 0)",
+        "set_field(qdcount, 1)",
+        "set_field(ancount, 0)",
+        "set_field(nscount, 5)",
+        "set_field(arcount, 0)"
+      ]
+    }
+  ],
+  "Cross_Protocol_Contamination": [
+    {
+      "description": "DNS query with HTTP header injection in QNAME",
+      "vector": [
+        "set_field(qname.label[0].length, 30)",
+        "set_field(qname.label[0].data, 'Host: evil.com\\r\\nX-Inject: ')"
+      ]
+    },
+    {
+      "description": "DNS query with SMTP command injection in QNAME",
+      "vector": [
+        "set_field(qname.label[0].length, 25)",
+        "set_field(qname.label[0].data, 'MAIL FROM:<evil@evil.com>')"
+      ]
+    },
+    {
+      "description": "DNS query with LDAP injection pattern",
+      "vector": [
+        "set_field(qname.label[0].length, 20)",
+        "set_field(qname.label[0].data, 'test)(uid=*)(|(uid=')"
+      ]
+    },
+    {
+      "description": "DNS query with command injection metacharacters",
+      "vector": [
+        "set_field(qname.label[0].length, 15)",
+        "set_field(qname.label[0].data, 'test;ls -la;.com')"
+      ]
+    },
+    {
+      "description": "DNS query with shell escape sequences in label",
+      "vector": [
+        "set_field(qname.label[0].length, 20)",
+        "set_field(qname.label[0].data, 'test`whoami`.example')"
+      ]
+    },
+    {
+      "description": "DNS query with NoSQL injection pattern",
+      "vector": [
+        "set_field(qname.label[0].length, 18)",
+        "set_field(qname.label[0].data, 'test[$ne]=null.com')"
+      ]
+    }
+  ],
+  "Race_Condition_Triggers": [
+    {
+      "description": "Identical queries with same ID sent simultaneously",
+      "vector": [
+        "set_field(id, 54321)",
+        "set_field(qname, 'race-test.example.com')",
+        "set_field(send_mode, 'simultaneous_duplicate')"
+      ]
+    },
+    {
+      "description": "Query followed immediately by UPDATE for same zone",
+      "vector": [
+        "set_field(opcode, 0)",
+        "set_field(qname, 'test.example.com')",
+        "set_field(sequence_next_opcode, 5)"
+      ]
+    },
+    {
+      "description": "Rapid query alternation between AXFR and standard query",
+      "vector": [
+        "set_field(qtype_alternating, [252, 1])",
+        "set_field(rate, 'maximum')"
+      ]
+    },
+    {
+      "description": "Query with transaction ID collision attempt",
+      "vector": [
+        "set_field(id, 'collision_search')",
+        "set_field(qname, 'collision-test.com')"
+      ]
+    }
+  ],
+  "Cache_Pollution_Vectors": [
+    {
+      "description": "Query for wildcard with specific subdomain causing cache confusion",
+      "vector": [
+        "set_field(qname, 'random-12345.*.example.com')",
+        "set_field(qtype, 1)"
+      ]
+    },
+    {
+      "description": "Query with QCLASS=* causing cache key ambiguity",
+      "vector": [
+        "set_field(qname, 'test.example.com')",
+        "set_field(qtype, 1)",
+        "set_field(qclass, 255)"
+      ]
+    },
+    {
+      "description": "Query with AD=1 followed by same query with AD=0",
+      "vector": [
+        "set_field(ad, 1)",
+        "set_field(qname, 'cache-test.example.com')",
+        "set_field(sequence_ad_flip, true)"
+      ]
+    },
+    {
+      "description": "Query with CD=1 for DNSSEC data causing cache inconsistency",
+      "vector": [
+        "set_field(cd, 1)",
+        "set_field(qname, 'dnssec-zone.example.com')",
+        "set_field(qtype, 48)"
+      ]
+    },
+    {
+      "description": "Query with DO=0 followed by DO=1 for same name",
+      "vector": [
+        "set_field(arcount, 0)",
+        "set_field(qname, 'dnssec-test.example.com')",
+        "set_field(sequence_do_toggle, true)"
+      ]
+    }
+  ],
+  "Label_Count_Boundary_Attacks": [
+    {
+      "description": "QNAME with exactly 127 labels (maximum theoretical)",
+      "vector": [
+        "create_qname_with_label_count(127)"
+      ]
+    },
+    {
+      "description": "QNAME with 128 labels (one over maximum)",
+      "vector": [
+        "create_qname_with_label_count(128)"
+      ]
+    },
+    {
+      "description": "QNAME with 255 labels (extreme case)",
+      "vector": [
+        "create_qname_with_label_count(255)"
+      ]
+    },
+    {
+      "description": "QNAME with label count causing integer overflow in counter",
+      "vector": [
+        "create_qname_with_label_count(32768)"
+      ]
+    },
+    {
+      "description": "QNAME alternating 1-byte and 2-byte labels for 50 levels",
+      "vector": [
+        "create_qname_alternating_pattern(count=50, lengths=[1,2])"
+      ]
+    }
+  ],
+  "EDNS_Cookie_Attack_Patterns": [
+    {
+      "description": "COOKIE with client cookie from previous server response (replay)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], cookie)",
+        "set_field(additional[0].rdata.options[0].client_cookie, 'previous_response_cookie')"
+      ]
+    },
+    {
+      "description": "COOKIE with server cookie in initial query (protocol violation)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], cookie)",
+        "set_field(additional[0].rdata.options[0].client_cookie, '\\x01\\x02\\x03\\x04\\x05\\x06\\x07\\x08')",
+        "set_field(additional[0].rdata.options[0].server_cookie, '\\x11\\x12\\x13\\x14\\x15\\x16\\x17\\x18')"
+      ]
+    },
+    {
+      "description": "COOKIE with maximum length server cookie (32 bytes)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], cookie)",
+        "set_field(additional[0].rdata.options[0].server_cookie_length, 32)",
+        "set_field(additional[0].rdata.options[0].server_cookie, 'X' * 32)"
+      ]
+    },
+    {
+      "description": "COOKIE with minimum length server cookie (8 bytes) in query",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], cookie)",
+        "set_field(additional[0].rdata.options[0].server_cookie_length, 8)",
+        "set_field(additional[0].rdata.options[0].server_cookie, 'Y' * 8)"
+      ]
+    },
+    {
+      "description": "Multiple COOKIE options in single OPT RR",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], cookie)",
+        "add_field(additional[0].rdata.options[1], cookie)"
+      ]
+    }
+  ],
+  "ECS_Privacy_Violation_Patterns": [
+    {
+      "description": "ECS with /32 source prefix exposing full client IP",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].family, 1)",
+        "set_field(additional[0].rdata.options[0].source_prefix_length, 32)",
+        "set_field(additional[0].rdata.options[0].address, '192.168.1.100')"
+      ]
+    },
+    {
+      "description": "ECS with /128 IPv6 prefix exposing full address",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].family, 2)",
+        "set_field(additional[0].rdata.options[0].source_prefix_length, 128)",
+        "set_field(additional[0].rdata.options[0].address, '2001:db8::1234')"
+      ]
+    },
+    {
+      "description": "ECS with private IP range in public query",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].family, 1)",
+        "set_field(additional[0].rdata.options[0].source_prefix_length, 24)",
+        "set_field(additional[0].rdata.options[0].address, '10.0.0.0')"
+      ]
+    },
+    {
+      "description": "ECS with loopback address (127.0.0.0/8)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].family, 1)",
+        "set_field(additional[0].rdata.options[0].source_prefix_length, 8)",
+        "set_field(additional[0].rdata.options[0].address, '127.0.0.1')"
+      ]
+    },
+    {
+      "description": "ECS with link-local IPv6 address (fe80::/10)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].family, 2)",
+        "set_field(additional[0].rdata.options[0].source_prefix_length, 64)",
+        "set_field(additional[0].rdata.options[0].address, 'fe80::1')"
+      ]
+    }
+  ],
+  "Namespace_Collision_Exploitation": [
+    {
+      "description": "Query for .local domain to public DNS (mDNS collision)",
+      "vector": [
+        "set_field(qname, 'test.local')",
+        "set_field(destination, '8.8.8.8')"
+      ]
+    },
+    {
+      "description": "Query for .localhost domain (RFC 6761 special use)",
+      "vector": [
+        "set_field(qname, 'example.localhost')",
+        "set_field(qtype, 1)"
+      ]
+    },
+    {
+      "description": "Query for .onion domain via regular DNS (Tor namespace)",
+      "vector": [
+        "set_field(qname, 'example.onion')",
+        "set_field(qtype, 1)"
+      ]
+    },
+    {
+      "description": "Query for .i2p domain via regular DNS (I2P namespace)",
+      "vector": [
+        "set_field(qname, 'example.i2p')",
+        "set_field(qtype, 1)"
+      ]
+    },
+    {
+      "description": "Query for .test domain in production context",
+      "vector": [
+        "set_field(qname, 'example.test')",
+        "set_field(qtype, 1)"
+      ]
+    },
+    {
+      "description": "Query for .invalid domain expecting real resolution",
+      "vector": [
+        "set_field(qname, 'should-not-exist.invalid')",
+        "set_field(qtype, 1)"
+      ]
+    },
+    {
+      "description": "Query for internal TLD (.corp, .home, .mail) on public DNS",
+      "vector": [
+        "set_field(qname, 'server.corp')",
+        "set_field(qtype, 1)",
+        "set_field(destination, 'public_dns_server')"
+      ]
+    }
+  ],
+  "QNAME_Minimisation_Bypass": [
+    {
+      "description": "Query with full QNAME to root servers (violates QNAME minimisation)",
+      "vector": [
+        "set_field(qname, 'very.deeply.nested.subdomain.example.com')",
+        "set_field(destination, 'root_server')"
+      ]
+    },
+    {
+      "description": "Query deliberately leaking full path to avoid minimisation",
+      "vector": [
+        "set_field(qname, 'privacy-sensitive-name.internal.company.com')",
+        "set_field(rd, 1)"
+      ]
+    },
+    {
+      "description": "Query with QTYPE=NS for subdomain forcing full name exposure",
+      "vector": [
+        "set_field(qname, 'sub.sub.sub.example.com')",
+        "set_field(qtype, 2)"
+      ]
+    }
+  ],
+  "Malformed_Option_Chains": [
+    {
+      "description": "EDNS option chain with backward option code ordering",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], padding)",
+        "set_field(additional[0].rdata.options[0].option_code, 12)",
+        "add_field(additional[0].rdata.options[1], ecs)",
+        "set_field(additional[0].rdata.options[1].option_code, 8)",
+        "add_field(additional[0].rdata.options[2], cookie)",
+        "set_field(additional[0].rdata.options[2].option_code, 10)"
+      ]
+    },
+    {
+      "description": "EDNS option with option code gaps (5,7,9,11 - missing even codes)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], dau)",
+        "set_field(additional[0].rdata.options[0].option_code, 5)",
+        "add_field(additional[0].rdata.options[1], n3u)",
+        "set_field(additional[0].rdata.options[1].option_code, 7)",
+        "add_field(additional[0].rdata.options[2], expire)",
+        "set_field(additional[0].rdata.options[2].option_code, 9)"
+      ]
+    },
+    {
+      "description": "EDNS options with total length exceeding RDLEN",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].rdlength, 50)",
+        "add_field(additional[0].rdata.options[0], padding)",
+        "set_field(additional[0].rdata.options[0].option_length, 100)"
+      ]
+    },
+    {
+      "description": "EDNS option with option code 0 (reserved)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], unknown)",
+        "set_field(additional[0].rdata.options[0].option_code, 0)"
+      ]
+    },
+    {
+      "description": "EDNS options with same code repeated 10 times",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "repeat_option(option_code=12, count=10)"
+      ]
+    }
+  ],
+  "Packet_Length_Deception": [
+    {
+      "description": "TCP query with length prefix of 0",
+      "vector": [
+        "set_field(protocol, 'tcp')",
+        "set_field(tcp_length_prefix, 0)"
+      ]
+    },
+    {
+      "description": "TCP query with length prefix smaller than header (< 12 bytes)",
+      "vector": [
+        "set_field(protocol, 'tcp')",
+        "set_field(tcp_length_prefix, 8)"
+      ]
+    },
+    {
+      "description": "TCP query with length prefix exactly 12 (header only, no question)",
+      "vector": [
+        "set_field(protocol, 'tcp')",
+        "set_field(tcp_length_prefix, 12)",
+        "set_field(qdcount, 1)"
+      ]
+    },
+    {
+      "description": "UDP query claiming to be larger than UDP max (65535 bytes)",
+      "vector": [
+        "set_field(protocol, 'udp')",
+        "set_field(implied_length, 70000)"
+      ]
+    },
+    {
+      "description": "Query with EDNS buffer size 1 but actual packet size 1000",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].class, 1)",
+        "set_field(actual_packet_length, 1000)"
+      ]
+    }
+  ],
+  "Temporal_Ordering_Violations": [
+    {
+      "description": "Query with EXPIRE option claiming zone already expired (timestamp=0)",
+      "vector": [
+        "set_field(qtype, 252)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], expire)",
+        "set_field(additional[0].rdata.options[0].expire_value, 0)"
+      ]
+    },
+    {
+      "description": "Query with COOKIE timestamp far in past (Unix epoch)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], cookie)",
+        "set_field(additional[0].rdata.options[0].timestamp, 0)"
+      ]
+    },
+    {
+      "description": "Query with TCP keepalive timeout of 0 (immediate close)",
+      "vector": [
+        "set_field(protocol, 'tcp')",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], tcp_keepalive)",
+        "set_field(additional[0].rdata.options[0].timeout, 0)"
+      ]
+    },
+    {
+      "description": "Query with TCP keepalive timeout of 65535 seconds (~18 hours)",
+      "vector": [
+        "set_field(protocol, 'tcp')",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], tcp_keepalive)",
+        "set_field(additional[0].rdata.options[0].timeout, 65535)"
+      ]
+    }
+  ],
+  "Wildcard_Edge_Cases": [
+    {
+      "description": "Query for triple wildcard (*.*.*.example.com)",
+      "vector": [
+        "set_field(qname, '*.*.*.example.com')",
+        "set_field(qtype, 1)"
+      ]
+    },
+    {
+      "description": "Query for wildcard in TLD position (*.com)",
+      "vector": [
+        "set_field(qname, '*.com')",
+        "set_field(qtype, 1)"
+      ]
+    },
+    {
+      "description": "Query for wildcard as entire QNAME (*)",
+      "vector": [
+        "set_field(qname, '*')",
+        "set_field(qtype, 255)"
+      ]
+    },
+    {
+      "description": "Query with wildcard mid-label (te*st.example.com)",
+      "vector": [
+        "set_field(qname.label[0].length, 6)",
+        "set_field(qname.label[0].data, 'te*st')"
+      ]
+    },
+    {
+      "description": "Query with wildcard and compression pointer (*\\xC0\\x0C)",
+      "vector": [
+        "set_field(qname.label[0].length, 3)",
+        "set_field(qname.label[0].data, '*\\xC0\\x0C')"
+      ]
+    }
+  ],
+  "Header_Count_Semantic_Violations": [
+    {
+      "description": "Query with QDCOUNT=0 but ANCOUNT=10 (answers without questions)",
+      "vector": [
+        "set_field(qr, 0)",
+        "set_field(qdcount, 0)",
+        "set_field(ancount, 10)"
+      ]
+    },
+    {
+      "description": "Query with NSCOUNT=100 but QDCOUNT=0 (authority without questions)",
+      "vector": [
+        "set_field(qdcount, 0)",
+        "set_field(nscount, 100)"
+      ]
+    },
+    {
+      "description": "Query with all count fields at maximum except QDCOUNT=0",
+      "vector": [
+        "set_field(qdcount, 0)",
+        "set_field(ancount, 65535)",
+        "set_field(nscount, 65535)",
+        "set_field(arcount, 65535)"
+      ]
+    },
+    {
+      "description": "Query claiming QDCOUNT=10 but packet contains only header",
+      "vector": [
+        "set_field(qdcount, 10)",
+        "set_field(packet_length, 12)"
+      ]
+    },
+    {
+      "description": "Query with ARCOUNT=2 but only OPT RR present (count mismatch)",
+      "vector": [
+        "set_field(arcount, 2)",
+        "add_field(additional[0], opt_rr)"
+      ]
+    },
+    {
+      "description": "Query with sum of all counts exceeding 65535",
+      "vector": [
+        "set_field(qdcount, 20000)",
+        "set_field(ancount, 20000)",
+        "set_field(nscount, 20000)",
+        "set_field(arcount, 20000)"
+      ]
+    },
+    {
+      "description": "Query with QDCOUNT=65535 and ANCOUNT=65535 (impossible combination)",
+      "vector": [
+        "set_field(qdcount, 65535)",
+        "set_field(ancount, 65535)"
+      ]
+    }
+  ],
+  "OPT_RR_NAME_Field_Violations": [
+    {
+      "description": "OPT RR with NAME as single character label",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].name.label[0].length, 1)",
+        "set_field(additional[0].name.label[0].data, 'x')"
+      ]
+    },
+    {
+      "description": "OPT RR with NAME as compression pointer",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].name, 0xC00C)"
+      ]
+    },
+    {
+      "description": "OPT RR with NAME as QNAME from question section",
+      "vector": [
+        "set_field(qdcount, 1)",
+        "set_field(question[0].qname, 'example.com')",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].name, 'example.com')"
+      ]
+    },
+    {
+      "description": "OPT RR with NAME containing invalid label length",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].name.label[0].length, 128)"
+      ]
+    },
+    {
+      "description": "OPT RR with NAME as maximum length domain",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].name, 'A' * 63 + '.' + 'B' * 63 + '.' + 'C' * 63 + '.' + 'D' * 63)"
+      ]
+    }
+  ],
+  "Question_Section_Padding_Attacks": [
+    {
+      "description": "Question section with extra null bytes after QCLASS",
+      "vector": [
+        "set_field(qdcount, 1)",
+        "set_field(question[0].qname, 'test.com')",
+        "set_field(question[0].qtype, 1)",
+        "set_field(question[0].qclass, 1)",
+        "append_bytes_after_qclass('\\x00' * 20)"
+      ]
+    },
+    {
+      "description": "Question with padding between QNAME and QTYPE",
+      "vector": [
+        "set_field(qdcount, 1)",
+        "set_field(question[0].qname, 'test.com')",
+        "insert_padding_after_qname(10)",
+        "set_field(question[0].qtype, 1)"
+      ]
+    },
+    {
+      "description": "Multiple questions with varying amounts of inter-question padding",
+      "vector": [
+        "set_field(qdcount, 3)",
+        "add_field(question[0], qname='test1.com')",
+        "insert_padding(5)",
+        "add_field(question[1], qname='test2.com')",
+        "insert_padding(10)",
+        "add_field(question[2], qname='test3.com')"
+      ]
+    }
+  ],
+  "Compression_Pointer_Arithmetic_Edge_Cases": [
+    {
+      "description": "Compression pointer with offset 0x3FFE (max valid 14-bit value)",
+      "vector": [
+        "set_field(qname.label[0], 0xFFFE)"
+      ]
+    },
+    {
+      "description": "Compression pointer to offset 11 (last byte of header)",
+      "vector": [
+        "set_field(qname.label[0], 0xC00B)"
+      ]
+    },
+    {
+      "description": "Compression pointer to offset 12 (first byte after header)",
+      "vector": [
+        "set_field(qname.label[0], 0xC00C)"
+      ]
+    },
+    {
+      "description": "Compression pointer pointing to itself (direct self-reference)",
+      "vector": [
+        "set_field(qname.label[0]_at_offset_20, 0xC014)"
+      ]
+    },
+    {
+      "description": "Compression pointer with offset using only lower 8 bits",
+      "vector": [
+        "set_field(qname.label[0], 0xC0FF)"
+      ]
+    },
+    {
+      "description": "Compression pointer with offset using only upper 6 bits",
+      "vector": [
+        "set_field(qname.label[0], 0xFF00)"
+      ]
+    },
+    {
+      "description": "Series of compression pointers incrementing by 1",
+      "vector": [
+        "set_field(offset_0x0014, 0xC015)",
+        "set_field(offset_0x0016, 0xC017)",
+        "set_field(offset_0x0018, 0xC019)",
+        "set_field(offset_0x001A, 0xC01B)"
+      ]
+    }
+  ],
+  "EDNS_Extended_Label_Type_Confusion": [
+    {
+      "description": "Label with bit pattern 01000001 (binary label type from RFC 2673)",
+      "vector": [
+        "set_field(qname.label[0].length, 0x41)"
+      ]
+    },
+    {
+      "description": "Label attempting to use extended label encoding with EDNS",
+      "vector": [
+        "set_field(qname.label[0].length, 0x41)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)"
+      ]
+    },
+    {
+      "description": "Label with obsolete extended label type followed by compression",
+      "vector": [
+        "set_field(qname.label[0].length, 0x41)",
+        "set_field(qname.label[1], 0xC00C)"
+      ]
+    }
+  ],
+  "Zone_Transfer_Boundary_Violations": [
+    {
+      "description": "AXFR query with RD=1 and multiple QNAME labels",
+      "vector": [
+        "set_field(qtype, 252)",
+        "set_field(rd, 1)",
+        "set_field(qname, 'sub.sub.sub.example.com')"
+      ]
+    },
+    {
+      "description": "AXFR query over UDP with fragmentation hints",
+      "vector": [
+        "set_field(protocol, 'udp')",
+        "set_field(qtype, 252)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].class, 4096)"
+      ]
+    },
+    {
+      "description": "IXFR query with serial number 0 (request all changes)",
+      "vector": [
+        "set_field(qtype, 251)",
+        "set_field(arcount, 1)",
+        "set_field(additional[0].type, 6)",
+        "set_field(additional[0].rdata.soa.serial, 0)"
+      ]
+    }
+  ],
+  "Multi_Question_Exploits": [
+    {
+      "description": "Two questions with identical QNAME but different QTYPE",
+      "vector": [
+        "set_field(qdcount, 2)",
+        "set_field(question[0].qname, 'example.com')",
+        "set_field(question[0].qtype, 1)",
+        "set_field(question[1].qname, 'example.com')",
+        "set_field(question[1].qtype, 28)"
+      ]
+    },
+    {
+      "description": "Two questions with identical QNAME and QTYPE but different QCLASS",
+      "vector": [
+        "set_field(qdcount, 2)",
+        "set_field(question[0].qname, 'example.com')",
+        "set_field(question[0].qtype, 1)",
+        "set_field(question[0].qclass, 1)",
+        "set_field(question[1].qname, 'example.com')",
+        "set_field(question[1].qtype, 1)",
+        "set_field(question[1].qclass, 3)"
+      ]
+    },
+    {
+      "description": "Multiple questions with compression pointers referencing each other",
+      "vector": [
+        "set_field(qdcount, 3)",
+        "set_field(question[0].qname, 'test.example.com')",
+        "set_field(question[1].qname, 0xC00C)",
+        "set_field(question[2].qname, 0xC020)"
+      ]
+    },
+    {
+      "description": "Questions with incrementally longer QNAMEs (1, 10, 50, 100 bytes)",
+      "vector": [
+        "set_field(qdcount, 4)",
+        "set_field(question[0].qname, 'a.com')",
+        "set_field(question[1].qname, 'a' * 10 + '.com')",
+        "set_field(question[2].qname, 'b' * 50 + '.com')",
+        "set_field(question[3].qname, 'c' * 100 + '.com')"
+      ]
+    }
+  ],
+  "QTYPE_QCLASS_Boundary_Probes": [
+    {
+      "description": "QTYPE set to 32768 (bit 15 set, testing signed/unsigned)",
+      "vector": [
+        "set_field(qtype, 32768)"
+      ]
+    },
+    {
+      "description": "QCLASS set to 32768 (testing sign bit handling)",
+      "vector": [
+        "set_field(qclass, 32768)"
+      ]
+    },
+    {
+      "description": "QTYPE with only MSB set in each byte (0x8080)",
+      "vector": [
+        "set_field(qtype, 0x8080)"
+      ]
+    },
+    {
+      "description": "QCLASS with alternating bit pattern (0x5555)",
+      "vector": [
+        "set_field(qclass, 0x5555)"
+      ]
+    },
+    {
+      "description": "QTYPE set to undefined value 1000",
+      "vector": [
+        "set_field(qtype, 1000)"
+      ]
+    },
+    {
+      "description": "QCLASS set to undefined value 1000",
+      "vector": [
+        "set_field(qclass, 1000)"
+      ]
+    }
+  ],
+  "Malformed_TLD_Patterns": [
+    {
+      "description": "QNAME with numeric TLD (.123456)",
+      "vector": [
+        "set_field(qname, 'example.123456')"
+      ]
+    },
+    {
+      "description": "QNAME with single character TLD (.x)",
+      "vector": [
+        "set_field(qname, 'example.x')"
+      ]
+    },
+    {
+      "description": "QNAME with 64-character TLD (exceeds label max)",
+      "vector": [
+        "set_field(qname, 'example.' + 'A' * 64)"
+      ]
+    },
+    {
+      "description": "QNAME with TLD starting with digit (9com)",
+      "vector": [
+        "set_field(qname, 'example.9com')"
+      ]
+    },
+    {
+      "description": "QNAME with TLD containing underscore (com_net)",
+      "vector": [
+        "set_field(qname, 'example.com_net')"
+      ]
+    },
+    {
+      "description": "QNAME with TLD as IP address-like string (.192.168)",
+      "vector": [
+        "set_field(qname, 'example.192.168')"
+      ]
+    }
+  ],
+  "EDNS_Version_Negotiation_Exploits": [
+    {
+      "description": "Query alternating VERSION field (0,1,2,3...) in rapid succession",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.version, 'incrementing')"
+      ]
+    },
+    {
+      "description": "Query with VERSION=255 and all EDNS options present",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.version, 255)",
+        "add_field(additional[0].rdata.options[0], cookie)",
+        "add_field(additional[0].rdata.options[1], ecs)",
+        "add_field(additional[0].rdata.options[2], padding)"
+      ]
+    },
+    {
+      "description": "Query with VERSION in middle of defined range (VERSION=128)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.version, 128)"
+      ]
+    }
+  ],
+  "Special_Use_Domain_Violations": [
+    {
+      "description": "Query for .example domain in production (RFC 2606 reserved)",
+      "vector": [
+        "set_field(qname, 'test.example')",
+        "set_field(qtype, 1)"
+      ]
+    },
+    {
+      "description": "Query for domain under .arpa not following proper format",
+      "vector": [
+        "set_field(qname, 'invalid-format.arpa')",
+        "set_field(qtype, 1)"
+      ]
+    },
+    {
+      "description": "Query for e164.arpa with non-numeric labels",
+      "vector": [
+        "set_field(qname, 'abc.def.e164.arpa')",
+        "set_field(qtype, 1)"
+      ]
+    },
+    {
+      "description": "Query for as112.arpa from non-authorized source",
+      "vector": [
+        "set_field(qname, 'test.as112.arpa')",
+        "set_field(qtype, 1)"
+      ]
+    }
+  ],
+  "Binary_Label_Remnants": [
+    {
+      "description": "Label with 0x41 indicating binary label (RFC 2673 obsolete)",
+      "vector": [
+        "set_field(qname.label[0].length, 0x41)",
+        "set_field(qname.label[0].data, '\\x08' + 'testdata')"
+      ]
+    },
+    {
+      "description": "Label with bit label type (0x42) from obsolete specification",
+      "vector": [
+        "set_field(qname.label[0].length, 0x42)",
+        "set_field(qname.label[0].data, 'bitpattern')"
+      ]
+    },
+    {
+      "description": "Extended label type range testing (0x40-0x7F)",
+      "vector": [
+        "set_field(qname.label[0].length, 0x50)"
+      ]
+    }
+  ],
+  "Character_Set_Boundary_Attacks": [
+    {
+      "description": "QNAME label with all ASCII control characters (0x00-0x1F)",
+      "vector": [
+        "set_field(qname.label[0].length, 32)",
+        "set_field(qname.label[0].data, '\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x07\\x08\\x09\\x0A\\x0B\\x0C\\x0D\\x0E\\x0F\\x10\\x11\\x12\\x13\\x14\\x15\\x16\\x17\\x18\\x19\\x1A\\x1B\\x1C\\x1D\\x1E\\x1F')"
+      ]
+    },
+    {
+      "description": "QNAME label with DEL character (0x7F) repeated",
+      "vector": [
+        "set_field(qname.label[0].length, 20)",
+        "set_field(qname.label[0].data, '\\x7F' * 20)"
+      ]
+    },
+    {
+      "description": "QNAME label with all extended ASCII (0x80-0xFF)",
+      "vector": [
+        "set_field(qname.label[0].length, 63)",
+        "set_field(qname.label[0].data, ''.join(['\\x{:02x}'.format(i) for i in range(0x80, 0xBF)]))"
+      ]
+    },
+    {
+      "description": "QNAME label mixing ASCII and extended ASCII randomly",
+      "vector": [
+        "set_field(qname.label[0].length, 30)",
+        "set_field(qname.label[0].data, 'test\\x80name\\xFFdata\\xC0test')"
+      ]
+    },
+    {
+      "description": "QNAME label with byte order mark (BOM) characters",
+      "vector": [
+        "set_field(qname.label[0].length, 15)",
+        "set_field(qname.label[0].data, '\\xEF\\xBB\\xBFtest.com')"
+      ]
+    }
+  ],
+  "Simultaneous_Flag_Contradictions": [
+    {
+      "description": "Query with QR=0, AA=1, RA=1 (impossible state combination)",
+      "vector": [
+        "set_field(qr, 0)",
+        "set_field(aa, 1)",
+        "set_field(ra, 1)"
+      ]
+    },
+    {
+      "description": "Query with TC=1, RD=0, RA=1 (truncated non-recursive with recursion available)",
+      "vector": [
+        "set_field(tc, 1)",
+        "set_field(rd, 0)",
+        "set_field(ra, 1)"
+      ]
+    },
+    {
+      "description": "Query with AD=1, CD=1, Z=1 (all DNSSEC flags plus reserved)",
+      "vector": [
+        "set_field(ad, 1)",
+        "set_field(cd, 1)",
+        "set_field(z, 1)"
+      ]
+    },
+    {
+      "description": "Query with AA=1, TC=1, RD=1, RA=1 (authoritative truncated recursive)",
+      "vector": [
+        "set_field(aa, 1)",
+        "set_field(tc, 1)",
+        "set_field(rd, 1)",
+        "set_field(ra, 1)"
+      ]
+    }
+  ],
+  "Packet_Termination_Ambiguity": [
+    {
+      "description": "Query with apparent data after declared packet end",
+      "vector": [
+        "set_field(qdcount, 1)",
+        "set_field(question[0].qname, 'test.com')",
+        "set_field(question[0].qtype, 1)",
+        "set_field(question[0].qclass, 1)",
+        "append_extra_data('EXTRAJUNKDATA')"
+      ]
+    },
+    {
+      "description": "Query with null bytes padding after complete message",
+      "vector": [
+        "set_field(qdcount, 1)",
+        "add_field(question[0], qname='test.com')",
+        "append_bytes('\\x00' * 100)"
+      ]
+    },
+    {
+      "description": "TCP query with data beyond declared length prefix",
+      "vector": [
+        "set_field(protocol, 'tcp')",
+        "set_field(tcp_length_prefix, 50)",
+        "set_field(actual_data_length, 150)"
+      ]
+    },
+    {
+      "description": "Query with EDNS option extending beyond RDLEN boundary",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].rdlength, 20)",
+        "add_field(additional[0].rdata.options[0], padding)",
+        "set_field(additional[0].rdata.options[0].option_length, 50)"
+      ]
+    }
+  ],
+  "Algorithmic_Complexity_Attacks": [
+    {
+      "description": "QNAME designed to trigger worst-case hash table performance",
+      "vector": [
+        "set_field(qname, 'aaaaaaaaaa.bbbbbbbbbb.cccccccccc.dddddddddd.com')"
+      ]
+    },
+    {
+      "description": "Query with QNAME causing maximum string comparison operations",
+      "vector": [
+        "set_field(qname, 'almost-match-but-not-quite-the-same-name.example.com')"
+      ]
+    },
+    {
+      "description": "Compression chain requiring recursive resolution (stack depth test)",
+      "vector": [
+        "create_compression_chain(depth=255)"
+      ]
+    },
+    {
+      "description": "Query with QNAME matching common cache poisoning patterns",
+      "vector": [
+        "set_field(qname, '0x20-encoded-NAME.example.com')"
+      ]
+    },
+    {
+      "description": "EDNS option chain requiring maximum parser iterations",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "create_option_chain(count=100)"
+      ]
+    }
+  ],
+  "Protocol_Ambiguity_Exploitation": [
+    {
+      "description": "Query that could be interpreted as both DNS and HTTP",
+      "vector": [
+        "set_field(id, 0x4745)",
+        "set_field(qname.label[0].data, 'GET / HTTP')"
+      ]
+    },
+    {
+      "description": "Query with byte sequence matching other protocol signatures",
+      "vector": [
+        "set_field(header_bytes, '\\x16\\x03\\x01')",
+        "set_field(qname, 'tls-like-pattern.com')"
+      ]
+    },
+    {
+      "description": "Query designed to look like encrypted traffic",
+      "vector": [
+        "set_field(qname.label[0].data, '\\xA5\\x5A\\xF0\\x0F' * 10)"
+      ]
+    }
+  ],
+  "Cross_Section_Pointer_Violations": [
+    {
+      "description": "Compression pointer in question section pointing to answer section data",
+      "vector": [
+        "set_field(qdcount, 1)",
+        "set_field(ancount, 1)",
+        "set_field(question[0].qname, 0xC050)",
+        "position_answer_at_offset(80)"
+      ]
+    },
+    {
+      "description": "Compression pointer in authority section pointing to additional section",
+      "vector": [
+        "set_field(nscount, 1)",
+        "set_field(arcount, 1)",
+        "set_field(authority[0].name, 0xC0A0)",
+        "position_additional_at_offset(160)"
+      ]
+    },
+    {
+      "description": "Multiple sections with circular compression references across boundaries",
+      "vector": [
+        "set_field(ancount, 1)",
+        "set_field(nscount, 1)",
+        "set_field(answer[0].name, 0xC064)",
+        "set_field(authority[0].name_at_offset_100, 0xC032)"
+      ]
+    },
+    {
+      "description": "Compression pointer from additional section to question section",
+      "vector": [
+        "set_field(qdcount, 1)",
+        "set_field(arcount, 2)",
+        "set_field(additional[1].name, 0xC00C)"
+      ]
+    },
+    {
+      "description": "Compression chain spanning all four sections",
+      "vector": [
+        "set_field(qdcount, 1)",
+        "set_field(ancount, 1)",
+        "set_field(nscount, 1)",
+        "set_field(arcount, 1)",
+        "set_field(answer[0].name, 0xC00C)",
+        "set_field(authority[0].name, 'compress_to_answer')",
+        "set_field(additional[0].name, 'compress_to_authority')"
+      ]
+    }
+  ],
+  "EDNS_OPT_Position_Violations": [
+    {
+      "description": "Two OPT RRs in additional section at different positions",
+      "vector": [
+        "set_field(arcount, 5)",
+        "add_field(additional[0], regular_rr)",
+        "add_field(additional[1], opt_rr)",
+        "add_field(additional[2], regular_rr)",
+        "add_field(additional[3], opt_rr)",
+        "add_field(additional[4], regular_rr)"
+      ]
+    },
+    {
+      "description": "OPT RR as first record but ARCOUNT claims more records before it",
+      "vector": [
+        "set_field(arcount, 3)",
+        "add_field(additional[0], opt_rr)",
+        "omit_field(additional[1])",
+        "omit_field(additional[2])"
+      ]
+    },
+    {
+      "description": "OPT RR position changing across retransmissions",
+      "vector": [
+        "set_field(arcount, 2)",
+        "set_field(additional[0], opt_rr)",
+        "set_field(additional[1], regular_rr)",
+        "mark_as_retransmission_with_swapped_order(true)"
+      ]
+    }
+  ],
+  "Label_Encoding_Type_Mixing": [
+    {
+      "description": "QNAME mixing regular labels with compression pointers in alternating pattern",
+      "vector": [
+        "set_field(qname.label[0].length, 4)",
+        "set_field(qname.label[0].data, 'test')",
+        "set_field(qname.label[1], 0xC00C)",
+        "set_field(qname.label[2].length, 3)",
+        "set_field(qname.label[2].data, 'com')"
+      ]
+    },
+    {
+      "description": "QNAME with compression pointer followed by extended label type",
+      "vector": [
+        "set_field(qname.label[0], 0xC00C)",
+        "set_field(qname.label[1].length, 0x41)"
+      ]
+    },
+    {
+      "description": "QNAME with three consecutive compression pointers",
+      "vector": [
+        "set_field(qname.label[0], 0xC00C)",
+        "set_field(offset_0x000E, 0xC010)",
+        "set_field(offset_0x0010, 0xC012)"
+      ]
+    }
+  ],
+  "Transaction_ID_Collision_Patterns": [
+    {
+      "description": "Query with ID matching common PRNG output (Mersenne Twister pattern)",
+      "vector": [
+        "set_field(id, 0x5489)"
+      ]
+    },
+    {
+      "description": "Query with ID from known weak random sequence",
+      "vector": [
+        "set_field(id, 'lcg_sequence_value')"
+      ]
+    },
+    {
+      "description": "Rapid queries with IDs incrementing by constant offset",
+      "vector": [
+        "set_field(id_pattern, 'increment_by_256')"
+      ]
+    },
+    {
+      "description": "Query ID matching timestamp lower 16 bits",
+      "vector": [
+        "set_field(id, 'timestamp_lower_16')"
+      ]
+    },
+    {
+      "description": "Query ID with birthday paradox collision probability pattern",
+      "vector": [
+        "set_field(id_generation, 'birthday_attack_optimized')"
+      ]
+    }
+  ],
+  "QNAME_Case_Exploitation": [
+    {
+      "description": "QNAME with 0x20 bit randomization for all characters",
+      "vector": [
+        "set_field(qname, 'ExAmPlE.cOm')"
+      ]
+    },
+    {
+      "description": "QNAME with case pattern forming binary message in bit-6",
+      "vector": [
+        "set_field(qname, 'aAbBcCdDeEfF.com')"
+      ]
+    },
+    {
+      "description": "QNAME alternating case every other character",
+      "vector": [
+        "set_field(qname, 'tEsTnAmE.eXaMpLe.CoM')"
+      ]
+    },
+    {
+      "description": "QNAME with only first character uppercase per label",
+      "vector": [
+        "set_field(qname, 'Test.Example.Com')"
+      ]
+    },
+    {
+      "description": "QNAME with mixed case in TLD (violates convention)",
+      "vector": [
+        "set_field(qname, 'example.CoM')"
+      ]
+    }
+  ],
+  "EDNS_Option_Data_Misalignment": [
+    {
+      "description": "EDNS option with data not aligned to 2-byte boundary",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], custom)",
+        "set_field(additional[0].rdata.options[0].option_code, 100)",
+        "set_field(additional[0].rdata.options[0].option_length, 13)"
+      ]
+    },
+    {
+      "description": "EDNS option with data aligned to 8-byte boundary (unusual)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], padding)",
+        "set_field(additional[0].rdata.options[0].option_length, 8)"
+      ]
+    },
+    {
+      "description": "ECS option with address not aligned to prefix length",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].source_prefix_length, 24)",
+        "set_field(additional[0].rdata.options[0].address, '192.168.1.100')"
+      ]
+    }
+  ],
+  "Query_Response_Type_Confusion": [
+    {
+      "description": "Query with response-type RR in answer section (malformed query acting as response)",
+      "vector": [
+        "set_field(qr, 0)",
+        "set_field(ancount, 1)",
+        "set_field(answer[0].type, 1)",
+        "set_field(answer[0].name, 'example.com')"
+      ]
+    },
+    {
+      "description": "Query carrying pre-filled authority records",
+      "vector": [
+        "set_field(qr, 0)",
+        "set_field(nscount, 3)",
+        "set_field(authority[0].type, 2)"
+      ]
+    },
+    {
+      "description": "Query with RCODE=3 (NXDOMAIN) but QR=0",
+      "vector": [
+        "set_field(qr, 0)",
+        "set_field(rcode, 3)",
+        "set_field(qdcount, 1)"
+      ]
+    },
+    {
+      "description": "Query with AA=1 and ANCOUNT>0 (claims authority with answers)",
+      "vector": [
+        "set_field(qr, 0)",
+        "set_field(aa, 1)",
+        "set_field(ancount, 5)"
+      ]
+    }
+  ],
+  "Opcode_Section_Structure_Mismatch": [
+    {
+      "description": "QUERY opcode (0) with UPDATE-style prerequisite section",
+      "vector": [
+        "set_field(opcode, 0)",
+        "set_field(qdcount, 1)",
+        "set_field(ancount, 5)",
+        "set_field(nscount, 0)",
+        "interpret_as_update_format(true)"
+      ]
+    },
+    {
+      "description": "UPDATE opcode (5) with standard query question format",
+      "vector": [
+        "set_field(opcode, 5)",
+        "set_field(qdcount, 3)",
+        "add_standard_questions(3)"
+      ]
+    },
+    {
+      "description": "DSO opcode (6) with counts suggesting standard DNS structure",
+      "vector": [
+        "set_field(opcode, 6)",
+        "set_field(qdcount, 1)",
+        "set_field(ancount, 0)",
+        "set_field(nscount, 0)",
+        "set_field(arcount, 1)"
+      ]
+    }
+  ],
+  "TTL_Semantic_Violations": [
+    {
+      "description": "Query containing RR with TTL in question context (TTL meaningless in queries)",
+      "vector": [
+        "set_field(qdcount, 1)",
+        "set_field(question[0].ttl, 3600)"
+      ]
+    },
+    {
+      "description": "Query with ARCOUNT>0 and additional RR having TTL=0",
+      "vector": [
+        "set_field(arcount, 1)",
+        "set_field(additional[0].type, 1)",
+        "set_field(additional[0].ttl, 0)"
+      ]
+    },
+    {
+      "description": "Query with future TTL timestamp (testing time handling)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "set_field(additional[0].ttl, 0xFFFFFFFF)"
+      ]
+    }
+  ],
+  "Multi_Protocol_Feature_Collision": [
+    {
+      "description": "DoH-style HTTP/2 framing in TCP DNS query",
+      "vector": [
+        "set_field(protocol, 'tcp')",
+        "prepend_http2_frame_header(true)"
+      ]
+    },
+    {
+      "description": "DoT query without TLS but with ALPN identifier in data",
+      "vector": [
+        "set_field(protocol, 'tcp')",
+        "set_field(qname.label[0].data, 'dot\\x00\\x03')"
+      ]
+    },
+    {
+      "description": "UDP query with TCP-specific options (keepalive)",
+      "vector": [
+        "set_field(protocol, 'udp')",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], tcp_keepalive)"
+      ]
+    },
+    {
+      "description": "Query over QUIC with UDP framing expectations",
+      "vector": [
+        "set_field(protocol, 'doq')",
+        "omit_quic_stream_framing(true)"
+      ]
+    }
+  ],
+  "Name_Server_Delegation_Loops": [
+    {
+      "description": "Query for NS records where delegation points to queried domain",
+      "vector": [
+        "set_field(qname, 'example.com')",
+        "set_field(qtype, 2)",
+        "set_field(expected_ns, 'ns.example.com')"
+      ]
+    },
+    {
+      "description": "Query with authority section containing self-referential NS",
+      "vector": [
+        "set_field(qr, 0)",
+        "set_field(nscount, 1)",
+        "set_field(authority[0].type, 2)",
+        "set_field(authority[0].name, 'example.com')",
+        "set_field(authority[0].rdata, 'ns.example.com')"
+      ]
+    },
+    {
+      "description": "Query creating A/B delegation loop (A delegates to B, B to A)",
+      "vector": [
+        "set_field(qname, 'zone-a.example')",
+        "set_field(implied_ns, 'ns.zone-b.example')"
+      ]
+    }
+  ],
+  "DNSSEC_Validation_Paradoxes": [
+    {
+      "description": "Query requesting DNSKEY with CD=1 (skip checking the key itself)",
+      "vector": [
+        "set_field(qtype, 48)",
+        "set_field(cd, 1)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.do, 1)"
+      ]
+    },
+    {
+      "description": "Query for DS record with AD=1 (claiming authenticated before validation)",
+      "vector": [
+        "set_field(qtype, 43)",
+        "set_field(ad, 1)"
+      ]
+    },
+    {
+      "description": "Query requesting RRSIG with DO=0 (want signatures without DNSSEC)",
+      "vector": [
+        "set_field(qtype, 46)",
+        "set_field(arcount, 0)"
+      ]
+    },
+    {
+      "description": "Query for NSEC3PARAM without DO bit set",
+      "vector": [
+        "set_field(qtype, 51)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.do, 0)"
+      ]
+    },
+    {
+      "description": "Query with both AD=1 and CD=1 (authenticated but checking disabled)",
+      "vector": [
+        "set_field(ad, 1)",
+        "set_field(cd, 1)",
+        "set_field(qtype, 1)"
+      ]
+    }
+  ],
+  "Resource_Record_Type_Conflicts": [
+    {
+      "description": "Query for CNAME in answer section but QTYPE is not CNAME",
+      "vector": [
+        "set_field(qtype, 1)",
+        "set_field(qr, 0)",
+        "set_field(ancount, 1)",
+        "set_field(answer[0].type, 5)"
+      ]
+    },
+    {
+      "description": "Query for IXFR with QTYPE=AXFR (conflicting transfer types)",
+      "vector": [
+        "set_field(qtype, 252)",
+        "set_field(arcount, 1)",
+        "set_field(additional[0].type, 6)",
+        "set_field(additional[0].rdata.soa.serial, 12345)"
+      ]
+    }
+  ],
+  "Padding_Exploitation_Patterns": [
+    {
+      "description": "EDNS Padding with size exactly causing fragmentation boundary",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], padding)",
+        "set_field(additional[0].rdata.options[0].option_length, 1400)"
+      ]
+    },
+    {
+      "description": "Multiple padding options with different sizes",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], padding)",
+        "set_field(additional[0].rdata.options[0].option_length, 100)",
+        "add_field(additional[0].rdata.options[1], padding)",
+        "set_field(additional[0].rdata.options[1].option_length, 200)"
+      ]
+    },
+    {
+      "description": "Padding option with non-zero data (should be all zeros)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], padding)",
+        "set_field(additional[0].rdata.options[0].data, '\\xAA' * 100)"
+      ]
+    },
+    {
+      "description": "Padding option with 789-byte padding data",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], padding)",
+        "set_field(additional[0].rdata.options[0].option_length, 789)"
+      ]
+    }
+  ],
+  "Service_Record_Semantic_Errors": [
+    {
+      "description": "SRV query with target pointing to itself (loop)",
+      "vector": [
+        "set_field(qname, '_http._tcp.example.com')",
+        "set_field(qtype, 33)",
+        "set_field(expected_target, '_http._tcp.example.com')"
+      ]
+    },
+    {
+      "description": "SRV query with port 0 and weight>0 (inactive but load-balanced)",
+      "vector": [
+        "set_field(qname, '_service._tcp.example.com')",
+        "set_field(qtype, 33)",
+        "set_field(expected_port, 0)",
+        "set_field(expected_weight, 100)"
+      ]
+    },
+    {
+      "description": "SRV query with priority 65535 and weight 0",
+      "vector": [
+        "set_field(qname, '_service._tcp.example.com')",
+        "set_field(qtype, 33)"
+      ]
+    },
+    {
+      "description": "NAPTR query with replacement pointing to invalid URI scheme",
+      "vector": [
+        "set_field(qtype, 35)",
+        "set_field(qname, 'example.com')"
+      ]
+    }
+  ],
+  "IPv6_Address_Encoding_Anomalies": [
+    {
+      "description": "ECS with IPv6 address in IPv4-mapped format (::ffff:192.0.2.1)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].family, 2)",
+        "set_field(additional[0].rdata.options[0].address, '::ffff:192.0.2.1')"
+      ]
+    },
+    {
+      "description": "ECS with IPv6 zone ID in address (fe80::1%eth0)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].family, 2)",
+        "set_field(additional[0].rdata.options[0].address, 'fe80::1%eth0')"
+      ]
+    },
+    {
+      "description": "PTR query with IPv6 using incorrect bit reversal in ip6.arpa",
+      "vector": [
+        "set_field(qname, '1.2.3.4.5.6.7.8.9.a.b.c.d.e.f.0.0.0.0.0.0.0.0.0.0.0.0.0.ip6.arpa')",
+        "set_field(qtype, 12)"
+      ]
+    },
+    {
+      "description": "ECS with IPv6 /0 prefix (entire IPv6 space)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].family, 2)",
+        "set_field(additional[0].rdata.options[0].source_prefix_length, 0)"
+      ]
+    }
+  ],
+  "Character_Encoding_Smuggling": [
+    {
+      "description": "QNAME with UTF-7 encoding attempting injection",
+      "vector": [
+        "set_field(qname.label[0].length, 20)",
+        "set_field(qname.label[0].data, '+ADw-script+AD4-.com')"
+      ]
+    },
+    {
+      "description": "QNAME with EBCDIC encoding in ASCII context",
+      "vector": [
+        "set_field(qname.label[0].length, 15)",
+        "set_field(qname.label[0].data, '\\xE3\\xE8\\xE2\\xE3\\xC1\\xD4\\xC5')"
+      ]
+    },
+    {
+      "description": "QNAME with mixed UTF-16 LE/BE encodings",
+      "vector": [
+        "set_field(qname.label[0].length, 20)",
+        "set_field(qname.label[0].data, '\\xFF\\xFEt\\x00e\\x00\\xFE\\xFFst')"
+      ]
+    },
+    {
+      "description": "QNAME with base64-encoded data",
+      "vector": [
+        "set_field(qname.label[0].length, 30)",
+        "set_field(qname.label[0].data, 'dGVzdGRhdGFFbmNvZGVk.com')"
+      ]
+    }
+  ],
+  "Metadata_Content_Mismatch": [
+    {
+      "description": "Query with QDCOUNT=5 but only 1 complete question in packet",
+      "vector": [
+        "set_field(qdcount, 5)",
+        "add_field(question[0], qname='test.com')",
+        "set_field(packet_ends_after_question, true)"
+      ]
+    },
+    {
+      "description": "Query with ARCOUNT=0 but OPT RR present",
+      "vector": [
+        "set_field(arcount, 0)",
+        "add_field(additional[0], opt_rr)"
+      ]
+    },
+    {
+      "description": "Query with RDLENGTH=0 but RDATA containing options",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].rdlength, 0)",
+        "add_field(additional[0].rdata.options[0], cookie)"
+      ]
+    },
+    {
+      "description": "Query with section counts summing to more than packet can hold",
+      "vector": [
+        "set_field(qdcount, 1000)",
+        "set_field(ancount, 1000)",
+        "set_field(packet_length, 200)"
+      ]
+    }
+  ],
+  "Stateful_Protocol_Violations": [
+    {
+      "description": "DSO message without prior session establishment",
+      "vector": [
+        "set_field(opcode, 6)",
+        "set_field(dso_type, 'keepalive')",
+        "set_field(session_established, false)"
+      ]
+    },
+    {
+      "description": "TCP query expecting stateful response over UDP",
+      "vector": [
+        "set_field(protocol, 'udp')",
+        "set_field(expects_session_continuation, true)"
+      ]
+    },
+    {
+      "description": "COOKIE in query expecting server state from different IP",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], cookie)",
+        "set_field(additional[0].rdata.options[0].server_cookie, 'previous_ip_cookie')",
+        "set_field(source_ip, 'different_ip')"
+      ]
+    }
+  ],
+  "Zone_Boundary_Confusion": [
+    {
+      "description": "Query for subdomain with parent zone DNSSEC status contradicting",
+      "vector": [
+        "set_field(qname, 'signed.unsigned-parent.example')",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.do, 1)"
+      ]
+    },
+    {
+      "description": "Query for delegation point with both NS and DNAME",
+      "vector": [
+        "set_field(qname, 'delegation.example.com')",
+        "set_field(qtype, 2)",
+        "set_field(expected_dname, true)"
+      ]
+    },
+    {
+      "description": "Query at zone apex expecting wildcard expansion",
+      "vector": [
+        "set_field(qname, '*.example.com')",
+        "set_field(qtype, 1)",
+        "set_field(expect_apex_match, true)"
+      ]
+    }
+  ],
+  "Timing_Side_Channel_Patterns": [
+    {
+      "description": "Query with QNAME designed for timing-based cache detection",
+      "vector": [
+        "set_field(qname, 'timing-probe-12345.example.com')",
+        "set_field(measure_response_time, true)"
+      ]
+    },
+    {
+      "description": "Identical queries at precisely timed intervals for state inference",
+      "vector": [
+        "set_field(qname, 'state-probe.example.com')",
+        "set_field(interval, '1ms')",
+        "set_field(repeat_count, 1000)"
+      ]
+    },
+    {
+      "description": "Query alternating between cached and uncached names with timing measurement",
+      "vector": [
+        "set_field(qname_pattern, 'alternating_cached_uncached')",
+        "set_field(timing_attack_mode, true)"
+      ]
+    }
+  ],
+  "Fragmentation_Reassembly_Exploits": [
+    {
+      "description": "Query designed to fragment at compression pointer boundary",
+      "vector": [
+        "set_field(qname.label[0].length, 63)",
+        "set_field(qname.label[1], 0xC00C)",
+        "force_ip_fragmentation_at_offset(67)"
+      ]
+    },
+    {
+      "description": "Query with overlapping IP fragments containing different DNS data",
+      "vector": [
+        "set_field(fragment_overlap, true)",
+        "set_field(fragment_0_qname, 'legitimate.com')",
+        "set_field(fragment_1_qname, 'malicious.com')"
+      ]
+    },
+    {
+      "description": "Query triggering maximum number of IP fragments (64K/MTU)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], padding)",
+        "set_field(additional[0].rdata.options[0].option_length, 65000)"
+      ]
+    }
+  ],
+  "Internationalization_Edge_Cases": [
+    {
+      "description": "QNAME with IDNA2003 encoding but IDNA2008 context",
+      "vector": [
+        "set_field(qname, 'xn--nxasmq6b.example.com')",
+        "set_field(idna_version, '2008')"
+      ]
+    },
+    {
+      "description": "QNAME with Punycode encoding of emoji domain",
+      "vector": [
+        "set_field(qname, 'xn--h28h.example.com')"
+      ]
+    },
+    {
+      "description": "QNAME with mixing of scripts violating IDNA rules",
+      "vector": [
+        "set_field(qname, 'xn--test-arab-thai-mix.com')"
+      ]
+    },
+    {
+      "description": "QNAME with confusable characters in Punycode",
+      "vector": [
+        "set_field(qname, 'xn--ggle-qmc.com')"
+      ]
+    }
+  ],
+  "NSEC_NSEC3_Confusion": [
+    {
+      "description": "Query expecting NSEC response but zone uses NSEC3",
+      "vector": [
+        "set_field(qname, 'nonexistent.nsec3-zone.example')",
+        "set_field(qtype, 47)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.do, 1)"
+      ]
+    },
+    {
+      "description": "Query for NSEC3 with opt-out flag expectations mismatch",
+      "vector": [
+        "set_field(qname, 'opt-out-test.example.com')",
+        "set_field(qtype, 50)"
+      ]
+    },
+    {
+      "description": "Query requesting both NSEC and NSEC3 in same zone",
+      "vector": [
+        "set_field(qdcount, 2)",
+        "set_field(question[0].qtype, 47)",
+        "set_field(question[1].qtype, 50)"
+      ]
+    }
+  ],
+  "Query_Minimization_Evasion": [
+    {
+      "description": "Query with full QNAME to intermediate nameserver (bypassing QNAME minimization)",
+      "vector": [
+        "set_field(qname, 'deep.hierarchy.subdomain.example.com')",
+        "set_field(destination, 'intermediate_ns')"
+      ]
+    },
+    {
+      "description": "Query for NS record with full path (forcing delegation exposure)",
+      "vector": [
+        "set_field(qname, 'sensitive.internal.corp.example.com')",
+        "set_field(qtype, 2)"
+      ]
+    }
+  ],
+  "Split_View_DNS_Exploitation": [
+    {
+      "description": "Query designed to leak internal view through external resolver",
+      "vector": [
+        "set_field(qname, 'internal-only.example.com')",
+        "set_field(source_ip, 'external')",
+        "set_field(rd, 1)"
+      ]
+    },
+    {
+      "description": "Query with ECS indicating internal subnet from external source",
+      "vector": [
+        "set_field(qname, 'split-view.example.com')",
+        "set_field(source_ip, 'external')",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], ecs)",
+        "set_field(additional[0].rdata.options[0].address, '10.0.0.0')"
+      ]
+    }
+  ],
+  "CAA_Record_Violations": [
+    {
+      "description": "Query for CAA record expecting answer but zone has no CAA",
+      "vector": [
+        "set_field(qname, 'no-caa-record.example.com')",
+        "set_field(qtype, 257)"
+      ]
+    },
+    {
+      "description": "Query for CAA at subdomain when only parent has CAA (inheritance test)",
+      "vector": [
+        "set_field(qname, 'sub.sub.has-caa.example.com')",
+        "set_field(qtype, 257)"
+      ]
+    }
+  ],
+  "Poison_Null_Byte_Variants": [
+    {
+      "description": "QNAME with null byte before TLD (example.com\\x00.evil.com)",
+      "vector": [
+        "set_field(qname.label[0].length, 15)",
+        "set_field(qname.label[0].data, 'example.com\\x00')",
+        "set_field(qname.label[1].data, 'evil.com')"
+      ]
+    },
+    {
+      "description": "QNAME with null byte in middle of label",
+      "vector": [
+        "set_field(qname.label[0].length, 10)",
+        "set_field(qname.label[0].data, 'test\\x00label')"
+      ]
+    },
+    {
+      "description": "QNAME with multiple null bytes creating parsing ambiguity",
+      "vector": [
+        "set_field(qname.label[0].length, 20)",
+        "set_field(qname.label[0].data, 'a\\x00b\\x00c\\x00d\\x00.com')"
+      ]
+    }
+  ],
+  "Resolver_Cache_Poisoning_Patterns": [
+    {
+      "description": "Query with baiting QNAME for birthday attack",
+      "vector": [
+        "set_field(qname, 'subdomain-random-12345.target.com')",
+        "set_field(id, 'birthday_collision_candidate')"
+      ]
+    },
+    {
+      "description": "Query with QNAME designed to collide with wildcard expansion",
+      "vector": [
+        "set_field(qname, 'crafted-to-match-wildcard.example.com')"
+      ]
+    },
+    {
+      "description": "Query leveraging CNAME chain for cache confusion",
+      "vector": [
+        "set_field(qname, 'cname-chain-start.example.com')",
+        "set_field(qtype, 5)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1194 @@
+
+{
+  "DNS_Protocol_Fields": {
+    "Part1_Header": [
+      {
+        "字段名称": "ID (Transaction ID)",
+        "定义RFC": "RFC 1035, RFC 5936",
+        "长度": "16 bits (2 octets)",
+        "数据类型": "unsigned integer",
+        "所有约束与处理规则": [
+          "由生成查询的程序分配。",
+          "此标识符会被复制到相应的响应中，供请求方匹配查询和响应。",
+          "解析器（Resolver）应当检查响应中的ID是否与发送的查询匹配，以应对伪造企图。",
+          "在 AXFR 响应消息中，此字段必须在每个响应中设置为 AXFR 查询 ID 的值 。"
+        ]
+      },
+      {
+        "字段名称": "QR (Query/Response Flag)",
+        "定义RFC": "RFC 1035",
+        "长度": "1 bit",
+        "数据类型": "bitfield",
+        "所有约束与处理规则": [
+          "查询（Query）时必须设置为 0。",
+          "响应（Response）时必须设置为 1。"
+        ]
+      },
+      {
+        "字段名称": "Opcode",
+        "定义RFC": "RFC 1035, RFC 1996, RFC 2136, RFC 5395, RFC 8490",
+        "长度": "4 bits",
+        "数据类型": "enumeration",
+        "所有约束与处理规则": [
+          "0: 标准查询 (Query)。",
+          "1: 反向查询 (IQuery)，已过时 (Obsolete)。",
+          "2: 服务器状态请求 (Status)。",
+          "3: 未分配 (Unassigned)。",
+          "4: 通知 (Notify)。",
+          "5: 更新 (Update)，用于动态更新。UPDATE 消息只使用 QR 标志位。",
+          "6: DNS 有状态操作 (DSO) 。DSO 操作码需要所有四个计数部分（QDCOUNT, ANCOUNT, NSCOUNT, ARCOUNT）都为零。",
+          "新 Opcode 分配需要 IETF Standards Action (标准行动)。"
+        ]
+      },
+      {
+        "字段名称": "AA (Authoritative Answer Flag)",
+        "定义RFC": "RFC 1035",
+        "长度": "1 bit",
+        "数据类型": "bitfield",
+        "所有约束与处理规则": [
+          "此位仅在响应中有效。",
+          "指定响应的名称服务器是否是问题部分中域名（QNAME）的权威服务器。",
+          "如果设置了 CNAME/DNAME 重定向，则 AA 位的设置取决于权威状态 。"
+        ]
+      },
+      {
+        "字段名称": "TC (TrunCation Flag)",
+        "定义RFC": "RFC 1035",
+        "长度": "1 bit",
+        "数据类型": "bitfield",
+        "所有约束与处理规则": [
+          "指定此消息因长度超过传输通道允许的长度而被截断。",
+          "如果响应被截断，且服务器是安全感知的，则服务器应该设置此位。"
+        ]
+      },
+      {
+        "字段名称": "RD (Recursion Desired Flag)",
+        "定义RFC": "RFC 1035",
+        "长度": "1 bit",
+        "数据类型": "bitfield",
+        "所有约束与处理规则": [
+          "可以在查询中设置，并复制到响应中。",
+          "如果设置了 RD，它指示名称服务器尝试执行递归查询。",
+          "RD 和 CD 位是预计从查询复制到响应的标志。"
+        ]
+      },
+      {
+        "字段名称": "RA (Recursion Available Flag)",
+        "定义RFC": "RFC 1035",
+        "长度": "1 bit",
+        "数据类型": "bitfield",
+        "所有约束与处理规则": [
+          "在响应中设置或清除，表示名称服务器中是否支持递归查询服务。",
+          "RA标志表示可用性，而不是使用情况。",
+          "在多播 DNS (mDNS) 消息中，RA 必须设置为零。"
+        ]
+      },
+      {
+        "字段名称": "Z (Reserved Bits)",
+        "定义RFC": "RFC 1035, RFC 2535, RFC 5395",
+        "长度": "1 bit (原 3 bit 字段中剩余的位)",
+        "数据类型": "bitfield",
+        "所有约束与处理规则": [
+          "RFC 1035 原始定义：保留供将来使用，在所有查询和响应中必须为零。",
+          "RFC 2535 将 Z 字段中的两位分配给了 AD 和 CD 位。",
+          "为 Z 位分配新的含义需要 IETF Standards Action (标准行动)。",
+          "现有 DNS 实现通常会忽略此位。"
+        ]
+      },
+      {
+        "字段名称": "AD (Authentic Data Flag)",
+        "定义RFC": "RFC 2535, RFC 3655",
+        "长度": "1 bit",
+        "数据类型": "bitfield",
+        "所有约束与处理规则": [
+          "从原 Z 位中分配。在旧的服务器和解析器中，此位为零。",
+          "在响应中，AD 位指示答案和权威部分中的所有数据已被服务器认证（已验证）。",
+          "此位的含义在 RFC 3655 中被重新定义。"
+        ]
+      },
+      {
+        "字段名称": "CD (Checking Disabled Flag)",
+        "定义RFC": "RFC 2535, RFC 4035",
+        "长度": "1 bit",
+        "数据类型": "bitfield",
+        "所有约束与处理规则": [
+          "从原 Z 位中分配。",
+          "指示接收者在验证 DNSSEC 签名时跳过某些检查。",
+          "如果设置了 CD 位，递归名称服务器应返回请求的数据，即使本地认证策略会拒绝这些记录。"
+        ]
+      },
+      {
+        "字段名称": "RCODE (Response Code)",
+        "定义RFC": "RFC 1035, RFC 6891, RFC 6895, RFC 8914",
+        "长度": "4 bits (基础), 通过 EDNS 扩展为 12 bits",
+        "数据类型": "enumeration (unsigned integer)",
+        "所有约束与处理规则": [
+          "在响应中设置。",
+          "0: 无错误 (NOERROR)。",
+          "1: 格式错误 (FORMERR)。",
+          "2: 服务器故障 (SERVFAIL)。",
+          "3: 名称错误 (NXDOMAIN)，仅对权威服务器的响应有意义，表示域名不存在。",
+          "4: 未实现 (NOTIMP)。",
+          "5: 拒绝 (REFUSED)。",
+          "EDNS OPT RR (RFC 6891) 将 RCODE 扩展为 12 位（OPT TTL 字段的高 8 位用于扩展 RCODE）。",
+          "TSIG/TKEY RRs 中包含一个 16 位 RCODE 字段。"
+        ]
+      },
+      {
+        "字段名称": "QDCOUNT (Question Count)",
+        "定义RFC": "RFC 1035, RFC 2136, RFC 9619",
+        "长度": "16 bits (2 octets)",
+        "数据类型": "unsigned integer",
+        "所有约束与处理规则": [
+          "问题部分中的条目数。",
+          "对于 QUERY (Opcode=0) 消息，QDCOUNT (通常为 1) MUST NOT 大于 1。",
+          "在 UPDATE (Opcode=5) 消息中，该字段重命名为 ZOCOUNT，且必须为 1。"
+        ]
+      },
+      {
+        "字段名称": "ANCOUNT (Answer Count)",
+        "定义RFC": "RFC 1035, RFC 2136",
+        "长度": "16 bits (2 octets)",
+        "数据类型": "unsigned integer",
+        "所有约束与处理规则": [
+          "答案部分中的资源记录数。",
+          "在 UPDATE (Opcode=5) 消息中，该字段重命名为 PRCOUNT（前提条件部分）。"
+        ]
+      },
+      {
+        "字段名称": "NSCOUNT (Authority Count)",
+        "定义RFC": "RFC 1035, RFC 2136",
+        "长度": "16 bits (2 octets)",
+        "数据类型": "unsigned integer",
+        "所有约束与处理规则": [
+          "权威记录部分中的名称服务器资源记录数。",
+          "在 UPDATE (Opcode=5) 消息中，该字段重命名为 UPCOUNT（更新部分）。"
+        ]
+      },
+      {
+        "字段名称": "ARCOUNT (Additional Count)",
+        "定义RFC": "RFC 1035, RFC 2136",
+        "长度": "16 bits (2 octets)",
+        "数据类型": "unsigned integer",
+        "所有约束与处理规则": [
+          "附加记录部分中的资源记录数。",
+          "在 UPDATE (Opcode=5) 消息中，该字段保留 ARCOUNT 名称，用于附加数据。",
+          "EDNS OPT RR 和 TSIG RR 总是在附加记录部分（如果存在）。"
+        ]
+      }
+    ],
+    "Part2_Question": [
+      {
+        "字段名称": "QNAME (Query Name)",
+        "定义RFC": "RFC 1035, RFC 1034",
+        "长度": "Variable (Max DNS name length is 255 octets)",
+        "数据类型": "Domain Name (sequence of labels)",
+        "所有约束与处理规则": [
+          "表示查询的域名。",
+          "域名表示为标签序列，每个标签前面有一个长度八位字节。",
+          "域名以零长度八位字节（根标签）终止。",
+          "DNS 线格式中，域名的总长度不能超过 255 个八位字节。",
+          "不使用填充字节。"
+        ]
+      },
+      {
+        "字段名称": "QTYPE (Query Type)",
+        "定义RFC": "RFC 1035, RFC 8482",
+        "长度": "2 octets (16 bits)",
+        "数据类型": "code (unsigned integer)",
+        "所有约束与处理规则": [
+          "指定所需资源记录的类型，是 TYPE 值的超集。",
+          "QTYPE 值包括所有定义的 TYPE 值。",
+          "特殊 QTYPE 值: AXFR (252, 区域传输请求), MAILA (254, 邮件代理, 已过时), MAILB (253, 邮箱相关记录), * (255, 所有记录)。",
+          "QTYPE=ANY (*) 不应用于查询大型 RRset 。"
+        ]
+      },
+      {
+        "字段名称": "QCLASS (Query Class)",
+        "定义RFC": "RFC 1035, RFC 5395",
+        "长度": "2 octets (16 bits)",
+        "数据类型": "code (unsigned integer)",
+        "所有约束与处理规则": [
+          "指定查询的类别，是 CLASS 值的超集。",
+          "常见值包括 IN (1, Internet)。",
+          "特殊 QCLASS 值包括：* (255, 任何类别)。",
+          "对 QCLASS=* 的响应绝不能具有权威性，因为服务器可能不知道所有可用的类别。",
+          "QCLASS=NONE (254) 用于 DNS Update。"
+        ]
+      }
+    ],
+    "Part3_Resource_Record": {
+      "Common_Structure": [
+        {
+          "字段名称": "NAME (Owner Name)",
+          "定义RFC": "RFC 1035, RFC 1034",
+          "长度": "Variable (Max 255 octets conceptual limit)",
+          "数据类型": "Domain Name",
+          "所有约束与处理规则": [
+            "此资源记录所属的域名。",
+            "编码方式是标签序列，以零长度的根标签终止。",
+            "名称压缩规则：允许使用名称压缩（Compression Pointer）来表示 NAME 字段。"
+          ]
+        },
+        {
+          "字段名称": "TYPE",
+          "定义RFC": "RFC 1035, RFC 5395",
+          "长度": "2 octets (16 bits)",
+          "数据类型": "unsigned integer",
+          "所有约束与处理规则": [
+            "包含 RR 类型代码。",
+            "指定 RDATA 字段中数据的含义。",
+            "类型 0 是为 SIG RR 保留的特殊指示符，不得分配给普通使用。"
+          ]
+        },
+        {
+          "字段名称": "CLASS",
+          "定义RFC": "RFC 1035, RFC 5395",
+          "长度": "2 octets (16 bits)",
+          "数据类型": "unsigned integer",
+          "所有约束与处理规则": [
+            "指定 RDATA 字段中数据的类别。",
+            "常用 CLASS 值包括 IN (Internet: 1), CH (CHAOS: 3), HS (Hesiod: 4)。"
+          ]
+        },
+        {
+          "字段名称": "TTL (Time To Live)",
+          "定义RFC": "RFC 1035, RFC 2181, RFC 2308",
+          "长度": "4 octets (32 bits)",
+          "数据类型": "unsigned integer (seconds)",
+          "所有约束与处理规则": [
+            "资源记录可能被缓存的时间间隔。",
+            "零值表示 RR 只能用于正在进行的事务，不应被缓存。",
+            "缓存数据 TTL 的下限是相应 SOA 记录中的 MINIMUM 字段值。",
+            "MINIMUM 字段现在仅用于否定响应的 TTL。",
+            "RRset 中所有 RR 的 TTL 必须相同。"
+          ]
+        },
+        {
+          "字段名称": "RDLENGTH (Resource Data Length)",
+          "定义RFC": "RFC 1035, RFC 9267",
+          "长度": "2 octets (16 bits)",
+          "数据类型": "unsigned integer",
+          "所有约束与处理规则": [
+            "指定 RDATA 字段的长度（八位字节）。",
+            "RDLENGTH 的值必须反映 RDATA 字段中可用字节的数量。"
+          ]
+        },
+        {
+          "字段名称": "RDATA (Resource Data)",
+          "定义RFC": "RFC 1035",
+          "长度": "Variable (取决于 RDLENGTH)",
+          "数据类型": "octet stream",
+          "所有约束与处理规则": [
+            "描述资源的可变长度八位字节串。",
+            "信息的格式根据资源记录的 TYPE 和 CLASS 而变化。"
+          ]
+        }
+      ],
+      "RR_Types": {
+        "A": {
+          "定义RFC": "RFC 1035, RFC 1034",
+          "类型码": 1,
+          "RDATA_结构": [
+            {
+              "字段名称": "ADDRESS",
+              "长度": "32 bits (4 octets)",
+              "数据类型": "Internet address",
+              "约束与处理规则": "32位 Internet 地址 (IPv4)。"
+            }
+          ]
+        },
+        "NS": {
+          "定义RFC": "RFC 1035",
+          "类型码": 2,
+          "RDATA_结构": [
+            {
+              "字段名称": "NSDNAME",
+              "长度": "Variable",
+              "数据类型": "Domain Name",
+              "约束与处理规则": "指定权威名称服务器的域名。该域名必须允许名称压缩。"
+            }
+          ]
+        },
+        "CNAME": {
+          "定义RFC": "RFC 1035",
+          "类型码": 5,
+          "RDATA_结构": [
+            {
+              "字段名称": "CNAME",
+              "长度": "Variable",
+              "数据类型": "Domain Name",
+              "约束与处理规则": "别名的规范名称。该域名必须允许名称压缩。CNAME 记录不能与同一名称的其他记录类型共存。"
+            }
+          ]
+        },
+        "SOA": {
+          "定义RFC": "RFC 1035",
+          "类型码": 6,
+          "RDATA_结构": [
+            {
+              "字段名称": "MNAME",
+              "长度": "Variable",
+              "数据类型": "Domain Name",
+              "约束与处理规则": "区域主要名称服务器的域名。"
+            },
+            {
+              "字段名称": "RNAME",
+              "长度": "Variable",
+              "数据类型": "Domain Name",
+              "约束与处理规则": "负责人的邮箱域名（以点分隔的名称表示，而不是@）。"
+            },
+            {
+              "字段名称": "SERIAL",
+              "长度": "32 bits (4 octets)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "区域的序列号。"
+            },
+            {
+              "字段名称": "REFRESH",
+              "长度": "32 bits (4 octets)",
+              "数据类型": "unsigned integer (seconds)",
+              "约束与处理规则": "辅助服务器检查更新的时间间隔。"
+            },
+            {
+              "字段名称": "RETRY",
+              "长度": "32 bits (4 octets)",
+              "数据类型": "unsigned integer (seconds)",
+              "约束与处理规则": "辅助服务器在刷新失败后重试的时间间隔。"
+            },
+            {
+              "字段名称": "EXPIRE",
+              "长度": "32 bits (4 octets)",
+              "数据类型": "unsigned integer (seconds)",
+              "约束与处理规则": "辅助服务器停止使用区域数据前的过期时间。"
+            },
+            {
+              "字段名称": "MINIMUM (TTL)",
+              "长度": "32 bits (4 octets)",
+              "数据类型": "unsigned integer (seconds)",
+              "约束与处理规则": "用于否定响应的 TTL。用于计算 RR 缓存 TTL 的下限。"
+            }
+          ]
+        },
+        "PTR": {
+          "定义RFC": "RFC 1035",
+          "类型码": 12,
+          "RDATA_结构": [
+            {
+              "字段名称": "PTRDNAME",
+              "长度": "Variable",
+              "数据类型": "Domain Name",
+              "约束与处理规则": "指向的域名。该域名必须允许名称压缩。"
+            }
+          ]
+        },
+        "HINFO": {
+          "定义RFC": "RFC 1035",
+          "类型码": 13,
+          "RDATA_结构": [
+            {
+              "字段名称": "CPU",
+              "长度": "Variable length string",
+              "数据类型": "Character String",
+              "约束与处理规则": "描述主机 CPU 的字符串。在 DNS 传输格式中，存储为长度八位字节后跟数据。"
+            },
+            {
+              "字段名称": "OS",
+              "长度": "Variable length string",
+              "数据类型": "Character String",
+              "约束与处理规则": "描述主机操作系统/软件的字符串。在 DNS 传输格式中，存储为长度八位字节后跟数据。"
+            }
+          ]
+        },
+        "MX": {
+          "定义RFC": "RFC 1035",
+          "类型码": 15,
+          "RDATA_结构": [
+            {
+              "字段名称": "PREFERENCE",
+              "长度": "16 bits (2 octets)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "邮件交换优先级，值越低越优先。"
+            },
+            {
+              "字段名称": "EXCHANGE",
+              "长度": "Variable",
+              "数据类型": "Domain Name",
+              "约束与处理规则": "指定愿意充当邮件交换器的宿主名称。"
+            }
+          ]
+        },
+        "TXT": {
+          "定义RFC": "RFC 1035, RFC 6763, RFC 1464",
+          "类型码": 16,
+          "RDATA_结构": [
+            {
+              "字段名称": "TXT-DATA",
+              "长度": "Variable length string(s)",
+              "数据类型": "Character Strings (octet stream)",
+              "约束与处理规则": "由一个或多个 <length> <character-string> 组成的文本字符串列表。每个字符串的最大长度为 255 个八位字节。如果 RDATA 包含多个字符串，它们在传输格式中是连续打包的，没有填充。空 TXT 记录（包含零字符串）是不允许的。"
+            }
+          ]
+        },
+        "AFSDB": {
+          "定义RFC": "RFC 1183, RFC 6895",
+          "类型码": 18,
+          "RDATA_结构": [
+            {
+              "字段名称": "SUBTYPE",
+              "长度": "16 bits (2 octets)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "子类型，例如 1 (AFS v3.0) 或 2 (DCE/NCA)。AFSDB 具有与 MX 记录相同的 RDATA 结构。"
+            },
+            {
+              "字段名称": "HOSTNAME",
+              "长度": "Variable",
+              "数据类型": "Domain Name",
+              "约束与处理规则": "主机名称。"
+            }
+          ]
+        },
+        "X25": {
+          "定义RFC": "RFC 1183",
+          "类型码": 19,
+          "RDATA_结构": [
+            {
+              "字段名称": "PSDN-ADDRESS",
+              "长度": "Variable length string",
+              "数据类型": "Character String",
+              "约束与处理规则": "X.121 编号方案中的 PSDN 地址。格式与 TXT 和 HINFO 相同（长度八位字节后跟数据）。"
+            }
+          ]
+        },
+        "ISDN": {
+          "定义RFC": "RFC 1183",
+          "类型码": 20,
+          "RDATA_结构": [
+            {
+              "字段名称": "ISDN-ADDRESS",
+              "长度": "Variable length string",
+              "数据类型": "Character String",
+              "约束与处理规则": "E.164 规定的 ISDN 号码和 DDI（如有）。"
+            },
+            {
+              "字段名称": "SUBADDRESS",
+              "长度": "Variable length string",
+              "数据类型": "Character String",
+              "约束与处理规则": "子地址（可选）。"
+            }
+          ]
+        },
+        "AAAA": {
+          "定义RFC": "RFC 3596",
+          "类型码": 28,
+          "RDATA_结构": [
+            {
+              "字段名称": "ADDRESS",
+              "长度": "128 bits (16 octets)",
+              "数据类型": "Internet address",
+              "约束与处理规则": "单个 IPv6 地址。"
+            }
+          ]
+        },
+        "LOC": {
+          "定义RFC": "RFC 1876",
+          "类型码": 29,
+          "RDATA_结构": [
+            {
+              "字段名称": "VERSION",
+              "长度": "8 bits (1 octet)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "版本号。当前为 0。"
+            },
+            {
+              "字段名称": "SIZE, HORIZ_PRE, VERT_PRE",
+              "长度": "4 bits each (共 1.5 octets)",
+              "数据类型": "semi-floating point format",
+              "约束与处理规则": "SIZE (实体大小), HORIZ PRE (水平精度), VERT PRE (垂直精度)。"
+            },
+            {
+              "字段名称": "LATITUDE, LONGITUDE",
+              "长度": "32 bits each (共 8 octets)",
+              "数据类型": "fixed-point format",
+              "约束与处理规则": "纬度和经度（以 10^-7 度为单位）。"
+            },
+            {
+              "字段名称": "ALTITUDE",
+              "长度": "32 bits (4 octets)",
+              "数据类型": "fixed-point format",
+              "约束与处理规则": "海拔高度（以 1 厘米为单位，表示相对值）。"
+            }
+          ]
+        },
+        "SRV": {
+          "定义RFC": "RFC 2782, RFC 2052",
+          "类型码": 33,
+          "RDATA_结构": [
+            {
+              "字段名称": "PRIORITY",
+              "长度": "16 bits (2 octets)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "优先级，客户端必须尝试联系优先级最低的主机。"
+            },
+            {
+              "字段名称": "WEIGHT",
+              "长度": "16 bits (2 octets)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "权重，用于负载均衡相同优先级的主机。"
+            },
+            {
+              "字段名称": "PORT",
+              "长度": "16 bits (2 octets)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "服务端口号。"
+            },
+            {
+              "字段名称": "TARGET",
+              "长度": "Variable",
+              "数据类型": "Domain Name",
+              "约束与处理规则": "提供服务的主机域名。值为 '.' (根域) 表示服务不存在。"
+            }
+          ]
+        },
+        "NAPTR": {
+          "定义RFC": "RFC 2915, RFC 3403",
+          "类型码": 35,
+          "RDATA_结构": [
+            {
+              "字段名称": "ORDER",
+              "长度": "16 bits (2 octets)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "指定记录处理顺序，必须严格遵循，低值先处理。范围 0-65535。"
+            },
+            {
+              "字段名称": "PREFERENCE",
+              "长度": "16 bits (2 octets)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "指定相同 ORDER 值记录的处理顺序，低值先处理。"
+            },
+            {
+              "字段名称": "FLAGS",
+              "长度": "Variable length string",
+              "数据类型": "Character String",
+              "约束与处理规则": "包含各种标志（如 S, A, P）。必须是字母或数字，且以长度八位字节开始。"
+            },
+            {
+              "字段名称": "SERVICES",
+              "长度": "Variable length string",
+              "数据类型": "Character String",
+              "约束与处理规则": "包含协议和服务标识符。必须是字母开头，最大 32 个字符。"
+            },
+            {
+              "字段名称": "REGEXP",
+              "长度": "Variable length string",
+              "数据类型": "Character String",
+              "约束与处理规则": "包含正则表达式替换规则。"
+            },
+            {
+              "字段名称": "REPLACEMENT",
+              "长度": "Variable",
+              "数据类型": "Domain Name",
+              "约束与处理规则": "指定替代值的域名。"
+            }
+          ]
+        },
+        "CERT": {
+          "定义RFC": "RFC 4398",
+          "类型码": 37,
+          "RDATA_结构": [
+            {
+              "字段名称": "TYPE",
+              "长度": "16 bits (2 octets)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "证书类型，例如 X.509, SPKI, OpenPGP 等。"
+            },
+            {
+              "字段名称": "KEY TAG",
+              "长度": "16 bits (2 octets)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "嵌入在证书中的密钥的 Key Tag。"
+            },
+            {
+              "字段名称": "ALGORITHM",
+              "长度": "8 bits (1 octet)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "公钥算法。"
+            },
+            {
+              "字段名称": "CERTIFICATE/CRL",
+              "长度": "Variable",
+              "数据类型": "octet stream",
+              "约束与处理规则": "证书或 CRL 的内容，在表示格式中以 Base64 编码。"
+            }
+          ]
+        },
+        "DNAME": {
+          "定义RFC": "RFC 2672, RFC 6672",
+          "类型码": 39,
+          "RDATA_结构": [
+            {
+              "字段名称": "TARGET",
+              "长度": "Variable",
+              "数据类型": "Domain Name",
+              "约束与处理规则": "重定向目标名称。DNAME 的作用是将该记录的所有者名称替换为其目标名称。如果替换后的名称长度超过 255 个八位字节，则服务器返回 RCODE=YXDOMAIN。"
+            }
+          ]
+        },
+        "DS": {
+          "定义RFC": "RFC 4034",
+          "类型码": 43,
+          "RDATA_结构": [
+            {
+              "字段名称": "KEY TAG",
+              "长度": "16 bits (2 octets)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "DNSKEY RR 的 Key Tag。"
+            },
+            {
+              "字段名称": "ALGORITHM",
+              "长度": "8 bits (1 octet)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "DNSKEY RR 的公钥算法。"
+            },
+            {
+              "字段名称": "DIGEST TYPE",
+              "长度": "8 bits (1 octet)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "摘要算法类型 (例如 1: SHA-1, 2: SHA-256)。"
+            },
+            {
+              "字段名称": "DIGEST",
+              "长度": "Variable",
+              "数据类型": "octet stream",
+              "约束与处理规则": "DNSKEY RR RDATA 的摘要。在表示格式中以大小写不敏感的十六进制数字表示。"
+            }
+          ]
+        },
+        "RRSIG": {
+          "定义RFC": "RFC 4034",
+          "类型码": 46,
+          "RDATA_结构": [
+            {
+              "字段名称": "TYPE COVERED",
+              "长度": "16 bits (2 octets)",
+              "数据类型": "RR type mnemonic",
+              "约束与处理规则": "被签名的 RRset 的类型。"
+            },
+            {
+              "字段名称": "ALGORITHM",
+              "长度": "8 bits (1 octet)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "用于创建签名的公钥算法。"
+            },
+            {
+              "字段名称": "LABELS",
+              "长度": "8 bits (1 octet)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "RRset 所有者名称中在区域顶端以下（不包括区域名称）的标签数量。"
+            },
+            {
+              "字段名称": "ORIGINAL TTL",
+              "长度": "32 bits (4 octets)",
+              "数据类型": "unsigned integer (seconds)",
+              "约束与处理规则": "签名 RRset 的原始 TTL。RRSIG 的 TTL 必须与它所覆盖的 RRset 的 TTL 匹配。"
+            },
+            {
+              "字段名称": "SIGNATURE EXPIRATION",
+              "长度": "32 bits (4 octets)",
+              "数据类型": "unsigned integer (seconds)",
+              "约束与处理规则": "签名失效时间（UTC 1970年1月1日以来的秒数）。"
+            },
+            {
+              "字段名称": "SIGNATURE INCEPTION",
+              "长度": "32 bits (4 octets)",
+              "数据类型": "unsigned integer (seconds)",
+              "约束与处理规则": "签名生效时间（UTC 1970年1月1日以来的秒数）。"
+            },
+            {
+              "字段名称": "KEY TAG",
+              "长度": "16 bits (2 octets)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "用于验证此签名的 DNSKEY RR 的 Key Tag。"
+            },
+            {
+              "字段名称": "SIGNER'S NAME",
+              "长度": "Variable",
+              "数据类型": "Domain Name",
+              "约束与处理规则": "生成此 RRSIG 的签名者的域名。"
+            },
+            {
+              "字段名称": "SIGNATURE",
+              "长度": "Variable",
+              "数据类型": "octet stream",
+              "约束与处理规则": "加密签名数据。在表示格式中为 Base64 编码。"
+            }
+          ]
+        },
+        "NSEC": {
+          "定义RFC": "RFC 4034, RFC 3845",
+          "类型码": 47,
+          "RDATA_结构": [
+            {
+              "字段名称": "NEXT DOMAIN NAME",
+              "长度": "Variable",
+              "数据类型": "Domain Name",
+              "约束与处理规则": "区域中规范顺序的下一个权威名称。发送 NSEC RR 时，发送方 MUST NOT 使用 DNS 名称压缩。"
+            },
+            {
+              "字段名称": "TYPE BIT MAPS",
+              "长度": "Variable",
+              "数据类型": "bit array",
+              "约束与处理规则": "指示 NSEC RR 所有者名称处存在的 RR 类型集合。表示伪类型（Meta-TYPEs）或 QTYPEs 的位必须清除（设为 0）。禁止包含尾随的零八位字节。"
+            }
+          ]
+        },
+        "DNSKEY": {
+          "定义RFC": "RFC 4034",
+          "类型码": 48,
+          "RDATA_结构": [
+            {
+              "字段名称": "FLAGS",
+              "长度": "16 bits (2 octets)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "标志字段。Bit 7 为 Zone Key 标志，Bit 15 为 Secure Entry Point (SEP) 标志。保留位 0-6 和 8-14 必须为 0。"
+            },
+            {
+              "字段名称": "PROTOCOL",
+              "长度": "8 bits (1 octet)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "必须为 3。保留用于向后兼容早期 KEY 记录。"
+            },
+            {
+              "字段名称": "ALGORITHM",
+              "长度": "8 bits (1 octet)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "公钥算法，决定 Public Key 字段的格式。"
+            },
+            {
+              "字段名称": "PUBLIC KEY",
+              "长度": "Variable",
+              "数据类型": "octet stream",
+              "约束与处理规则": "公钥材料，格式取决于算法。"
+            }
+          ]
+        },
+        "TLSA": {
+          "定义RFC": "RFC 6698",
+          "类型码": 52,
+          "RDATA_结构": [
+            {
+              "字段名称": "CERTIFICATE USAGE (CU)",
+              "长度": "8 bits (1 octet)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "指定证书的应用方式（例如，0: PKIX-TA，1: PKIX-EE，2: DANE-TA，3: DANE-EE）。"
+            },
+            {
+              "字段名称": "SELECTOR (SEL)",
+              "长度": "8 bits (1 octet)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "证书匹配的选择器（例如，0: 匹配证书本身，1: 匹配证书的 SPKI）。"
+            },
+            {
+              "字段名称": "MATCHING TYPE (MT)",
+              "长度": "8 bits (1 octet)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "摘要匹配类型（例如，0: 完整内容，1: SHA256 摘要，2: SHA512 摘要）。"
+            },
+            {
+              "字段名称": "CERTIFICATE ASSOCIATION DATA",
+              "长度": "Variable",
+              "数据类型": "octet stream",
+              "约束与处理规则": "证书关联数据。在表示格式中为十六进制数字。"
+            }
+          ]
+        },
+        "CDS": {
+          "定义RFC": "RFC 7344",
+          "类型码": 59,
+          "RDATA_结构": [
+            {
+              "字段名称": "KEY TAG, ALGORITHM, DIGEST TYPE, DIGEST",
+              "长度": "Variable",
+              "数据类型": "Specialized",
+              "约束与处理规则": "格式与 DS RR 完全相同。CDS RR 用于向父区域发出同步 DS 记录的信号。"
+            }
+          ]
+        },
+        "CDNSKEY": {
+          "定义RFC": "RFC 7344",
+          "类型码": 60,
+          "RDATA_结构": [
+            {
+              "字段名称": "FLAGS, PROTOCOL, ALGORITHM, PUBLIC KEY",
+              "长度": "Variable",
+              "数据类型": "Specialized",
+              "约束与处理规则": "格式与 DNSKEY RR 完全相同。用于指示子区域希望反映在 DS 记录中的 DNSKEY。"
+            }
+          ]
+        },
+        "SVCB": {
+          "定义RFC": "RFC 9460",
+          "类型码": 64,
+          "RDATA_结构": [
+            {
+              "字段名称": "SvcPriority",
+              "长度": "16 bits (2 octets)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "服务优先级。0 表示 AliasMode（别名模式），非 0 表示 ServiceMode（服务模式）。值越小越优先。"
+            },
+            {
+              "字段名称": "TargetName",
+              "长度": "Variable",
+              "数据类型": "Domain Name",
+              "约束与处理规则": "目标名称。必须是未压缩的完全限定域名。"
+            },
+            {
+              "字段名称": "SvcParams",
+              "长度": "Variable",
+              "数据类型": "TLV octet stream",
+              "约束与处理规则": "服务参数。包含一系列 SvcParamKey=SvcParamValue 对，编码为 TLV 格式。"
+            }
+          ]
+        },
+        "HTTPS": {
+          "定义RFC": "RFC 9460",
+          "类型码": 65,
+          "RDATA_结构": [
+            {
+              "字段名称": "SvcPriority, TargetName, SvcParams",
+              "长度": "Variable",
+              "数据类型": "Specialized",
+              "约束与处理规则": "SVCB 的兼容类型，专用于 HTTPS/HTTP 协议。结构和约束与 SVCB 相同。"
+            }
+          ]
+        },
+        "CAA": {
+          "定义RFC": "RFC 8659, RFC 6844",
+          "类型码": 257,
+          "RDATA_结构": [
+            {
+              "字段名称": "FLAGS",
+              "长度": "8 bits (1 octet)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "标志字段。Bit 0 是 Issuer Critical Flag (颁发者关键标志)。"
+            },
+            {
+              "字段名称": "TAG LENGTH",
+              "长度": "8 bits (1 octet)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "Tag 字段的长度。"
+            },
+            {
+              "字段名称": "TAG",
+              "长度": "Variable (取决于 TAG LENGTH)",
+              "数据类型": "octet stream",
+              "约束与处理规则": "属性标签，非零长度的 ASCII 字母和数字序列。"
+            },
+            {
+              "字段名称": "VALUE",
+              "长度": "Variable (RDLENGTH - 2 - TAG LENGTH)",
+              "数据类型": "octet stream",
+              "约束与处理规则": "属性值。长度是隐式定义的（RDATA 中剩余的长度）。"
+            }
+          ]
+        },
+        "URI": {
+          "定义RFC": "RFC 7553",
+          "类型码": 256,
+          "RDATA_结构": [
+            {
+              "字段名称": "PRIORITY",
+              "长度": "16 bits (2 octets)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "优先级，值越低越优先。"
+            },
+            {
+              "字段名称": "WEIGHT",
+              "长度": "16 bits (2 octets)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "权重，用于负载均衡相同优先级的主机。"
+            },
+            {
+              "字段名称": "TARGET",
+              "长度": "Variable (取决于 RDLENGTH)",
+              "数据类型": "URI (octet stream)",
+              "约束与处理规则": "包含 URI 的目标字段。TARGET MUST NOT be an empty URI ('')。URI RDATA 以文本字段形式编码，没有 255 字符的限制。"
+            }
+          ]
+        },
+        "TSIG": {
+          "定义RFC": "RFC 8945, RFC 2845",
+          "类型码": 250,
+          "RDATA_结构": [
+            {
+              "字段名称": "Algorithm Name",
+              "长度": "Variable (Domain Name)",
+              "数据类型": "domain name",
+              "约束与处理规则": "标识 TSIG 算法。必须以 DNS 域名线格式存储，且 MUST NOT 被压缩。"
+            },
+            {
+              "字段名称": "Time Signed",
+              "长度": "48 bits (6 octets)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "自 1970-01-01 UTC 以来的秒数。"
+            },
+            {
+              "字段名称": "Fudge",
+              "长度": "16 bits (2 octets)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "允许的 'Time Signed' 误差秒数。"
+            },
+            {
+              "字段名称": "MAC Size",
+              "长度": "16 bits (2 octets)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "MAC 字段的长度。如果小于算法生成的哈希值大小，则表示截断。"
+            },
+            {
+              "字段名称": "MAC",
+              "长度": "Variable (取决于 MAC Size)",
+              "数据类型": "octet stream",
+              "约束与处理规则": "消息摘要。MAC Size 和 RR RDLENGTH 不包含在哈希计算中。"
+            },
+            {
+              "字段名称": "Original ID",
+              "长度": "16 bits (2 octets)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "原始请求的消息 ID。不包含在 MAC 摘要计算中。"
+            },
+            {
+              "字段名称": "Error",
+              "长度": "16 bits (2 octets)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "扩展 RCODE。请求中 MUST be zero。BADTIME (18) 表示时间戳错误。"
+            },
+            {
+              "字段名称": "Other Len",
+              "长度": "16 bits (2 octets)",
+              "数据类型": "unsigned integer",
+              "约束与处理规则": "Other Data 的长度。"
+            },
+            {
+              "字段名称": "Other Data",
+              "长度": "Variable (取决于 Other Len)",
+              "数据类型": "octet stream",
+              "约束与处理规则": "除非 Error 等于 BADTIME，否则该字段为空。"
+            }
+          ]
+        }
+      }
+    },
+    "Part4_EDNS_OPT_Pseudo_RR": {
+      "Fixed_Fields": [
+        {
+          "字段名称": "NAME",
+          "定义RFC": "RFC 6891",
+          "长度": "0 (Null Label)",
+          "数据类型": "Domain Name",
+          "所有约束与处理规则": "必须为 0（根域）。"
+        },
+        {
+          "字段名称": "TYPE",
+          "定义RFC": "RFC 6891, RFC 2671",
+          "长度": "16 bits (2 octets)",
+          "数据类型": "u_int16_t",
+          "所有约束与处理规则": "必须是 OPT (41)。"
+        },
+        {
+          "字段名称": "CLASS (UDP Payload Size)",
+          "定义RFC": "RFC 6891",
+          "长度": "16 bits (2 octets)",
+          "数据类型": "u_int16_t",
+          "所有约束与处理规则": "表示请求方可以接受的最大 UDP 消息大小（负载大小）。"
+        },
+        {
+          "字段名称": "TTL (Extended RCODE and Flags)",
+          "定义RFC": "RFC 6891",
+          "长度": "32 bits (4 octets)",
+          "数据类型": "u_int32_t / bitfield",
+          "所有约束与处理规则": [
+            "用于编码扩展 RCODE 和标志。",
+            "包含 EXTENDED-RCODE（高 8 位）、VERSION（中 8 位）和 Flags（低 16 位）。"
+          ]
+        },
+        {
+          "字段名称": "EXTENDED-RCODE",
+          "定义RFC": "RFC 6891",
+          "长度": "8 bits",
+          "数据类型": "bitfield",
+          "所有约束与处理规则": "构成扩展 12 位 RCODE 的高 8 位。"
+        },
+        {
+          "字段名称": "VERSION",
+          "定义RFC": "RFC 6891",
+          "长度": "8 bits",
+          "数据类型": "unsigned integer",
+          "所有约束与处理规则": "指示实施级别。对于 EDNS(0) 必须为 0。"
+        },
+        {
+          "字段名称": "DO (DNSSEC OK) Bit",
+          "定义RFC": "RFC 3225, RFC 6891",
+          "长度": "1 bit",
+          "数据类型": "bitfield",
+          "所有约束与处理规则": "DNSSEC OK 位，表示请求方支持接收 DNSSEC 相关的 RR。"
+        },
+        {
+          "字段名称": "RDLEN",
+          "定义RFC": "RFC 6891",
+          "长度": "16 bits (2 octets)",
+          "数据类型": "unsigned integer",
+          "所有约束与处理规则": "描述 RDATA 字段（所有选项）的长度。"
+        },
+        {
+          "字段名称": "RDATA",
+          "定义RFC": "RFC 6891",
+          "长度": "Variable (取决于 RDLEN)",
+          "数据类型": "octet stream (TLV)",
+          "所有约束与处理规则": "包含零个或多个 {OPTION-CODE, OPTION-LENGTH, OPTION-DATA} 结构（选项对）。"
+        }
+      ],
+      "Options_TLV_Structure": [
+        {
+          "字段名称": "OPTION-CODE",
+          "定义RFC": "RFC 6891",
+          "长度": "16 bits (2 octets)",
+          "数据类型": "unsigned integer",
+          "约束与处理规则": "选项的唯一标识符。"
+        },
+        {
+          "字段名称": "OPTION-LENGTH",
+          "定义RFC": "RFC 6891",
+          "长度": "16 bits (2 octets)",
+          "数据类型": "unsigned integer",
+          "约束与处理规则": "后续 OPTION-DATA 的长度。"
+        },
+        {
+          "字段名称": "OPTION-DATA",
+          "定义RFC": "RFC 6891",
+          "长度": "Variable (取决于 OPTION-LENGTH)",
+          "数据类型": "octet stream",
+          "约束与处理规则": "选项的数据内容。不理解的 OPTION-CODE 必须被忽略。"
+        }
+      ],
+      "Defined_EDNS_Options": [
+        {
+          "字段名称": "NSID (Name Server ID)",
+          "定义RFC": "RFC 5001",
+          "长度": "4 + OPTION-LENGTH bytes",
+          "数据类型": "length-prefixed (TLV)",
+          "约束与处理规则": [
+            "OPTION-CODE 必须为 3。用于信号解析器希望获取名称服务器的标识信息。"
+          ]
+        },
+        {
+          "字段名称": "edns-client-subnet (ECS)",
+          "定义RFC": "RFC 7871",
+          "长度": "4 + OPTION-LENGTH bytes",
+          "数据类型": "length-prefixed (TLV)",
+          "约束与处理规则": [
+            "OPTION-CODE 必须为 8 (0x00 0x08)。包含地址家族 (FAMILY)、源前缀长度 (SOURCE PREFIX-LENGTH) 和地址 (ADDRESS) 。查询中的 SCOPE PREFIX-LENGTH 必须为 0。响应中的 FAMILY, SOURCE PREFIX-LENGTH 和 ADDRESS 必须与查询中的匹配。"
+          ]
+        },
+        {
+          "字段名称": "EXPIRE",
+          "定义RFC": "RFC 7314",
+          "长度": "4 + 0 or 4 bytes",
+          "数据类型": "length-prefixed (TLV)",
+          "约束与处理规则": [
+            "OPTION-CODE 必须为 9。用于 AXFR 或 IXFR 查询。查询时 OPTION-LENGTH 为 0。响应时 OPTION-LENGTH 为 4，包含 32 位 SOA EXPIRE 值（秒，网络字节序）。"
+          ]
+        },
+        {
+          "字段名称": "COOKIE",
+          "定义RFC": "RFC 7873",
+          "长度": "4 + 8 to 4 + 40 bytes",
+          "数据类型": "length-prefixed (TLV)",
+          "约束与处理规则": [
+            "OPTION-CODE 必须为 10。请求中 Client Cookie 长度为 8 字节。Server Cookie 长度为 8 到 32 字节。"
+          ]
+        },
+        {
+          "字段名称": "edns-tcp-keepalive",
+          "定义RFC": "RFC 7828",
+          "长度": "4 + 0 or 2 bytes",
+          "数据类型": "length-prefixed (TLV)",
+          "约束与处理规则": [
+            "OPTION-CODE 必须为 11。OPTION-LENGTH 为 0（省略 TIMEOUT）或 2（存在 TIMEOUT）。TIMEOUT 值以 100 毫秒为单位 。"
+          ]
+        },
+        {
+          "字段名称": "Padding",
+          "定义RFC": "RFC 7830",
+          "长度": "4 + variable bytes",
+          "数据类型": "length-prefixed (TLV)",
+          "约束与处理规则": [
+            "OPTION-CODE 必须为 12。必须在 OPT meta-RR 中最多出现一次。OPTION-DATA 包含零字节填充。"
+          ]
+        },
+        {
+          "字段名称": "CHAIN",
+          "定义RFC": "RFC 7901",
+          "长度": "4 + variable bytes",
+          "数据类型": "length-prefixed (TLV)",
+          "约束与处理规则": [
+            "OPTION-CODE 必须为 13。OPTION-DATA 是 Closest Trust Point FQDN，必须是 DNS 线格式，但禁止使用名称压缩。"
+          ]
+        },
+        {
+          "字段名称": "edns-key-tag",
+          "定义RFC": "RFC 8145",
+          "长度": "4 + variable bytes",
+          "数据类型": "length-prefixed (TLV)",
+          "约束与处理规则": [
+            "OPTION-CODE 必须为 14。OPTION-LENGTH 是后续 Key Tags 列表的长度。Key Tag 列表包含一个或多个 2 字节的 DNSKEY Key Tag 值。"
+          ]
+        },
+        {
+          "字段名称": "Extended DNS Error (EDE)",
+          "定义RFC": "RFC 8914",
+          "长度": "4 + OPTION-LENGTH bytes",
+          "数据类型": "length-prefixed (TLV)",
+          "约束与处理规则": [
+            "OPTION-CODE 必须为 15。包含一个 2 字节的 INFO-CODE 和一个变长的 EXTRA-TEXT（可选）。服务器在截断响应时 SHOULD 丢弃 EDE 选项。"
+          ]
+        },
+        {
+          "字段名称": "ZONEVERSION",
+          "定义RFC": "RFC 9660",
+          "长度": "4 + OPTION-LENGTH bytes",
+          "数据类型": "length-prefixed (TLV)",
+          "约束与处理规则": [
+            "OPTION-CODE 必须为 19。用于传递区域版本信息。如果 TYPE 为 0 (SOA-SERIAL)，则 OPTION-LENGTH 为 6。"
+          ]
+        }
+      ]
+    },
+    "Part5_Encodings": [
+      {
+        "字段名称": "域名标签 (Domain Name Label)",
+        "定义RFC": "RFC 1035, RFC 1123, RFC 5891",
+        "长度": "1 octet (length) + 0 to 63 octets (data)",
+        "数据类型": "octet stream",
+        "所有约束与处理规则": [
+          "每个标签由一个长度八位字节后跟该数量的八位字节组成。",
+          "单个标签的最大长度为 63 个八位字节。",
+          "域名终止于长度为零的八位字节（根标签）。",
+          "DNS 标签在 ASCII 范围内应被视为不区分大小写进行匹配。",
+          "IDN 标签在 DNS 传输中必须使用 A-label 形式。"
+        ]
+      },
+      {
+        "字段名称": "名称压缩指针 (Compression Pointer)",
+        "定义RFC": "RFC 1035",
+        "长度": "2 octets (16 bits)",
+        "数据类型": "Pointer/Offset",
+        "所有约束与处理规则": [
+          "指针由两个八位字节组成，其中前两位（最高有效位）设置为 1s (11)。",
+          "剩余 14 位构成 OFFSET 字段。",
+          "OFFSET 指定了从 DNS 报文头部开始的偏移量。",
+          "名称压缩是可选的，但如果使用，必须正确解析。"
+        ]
+      }
+    ]
+  }
+}

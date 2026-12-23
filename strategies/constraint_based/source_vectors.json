@@ -1,0 +1,498 @@
+{
+  "test_vectors": [
+    {
+      "description": "DNS query with QR=1 (response flag in query)",
+      "violated_rule": "QR must be 0 for queries (RFC 1035 Section 4.1.1)",
+      "vector": [
+        "set_field(qr, 1)"
+      ],
+      "type_of_violation": "Header Flag"
+    },
+    {
+      "description": "Query with QR=1 and opcode=0",
+      "violated_rule": "QR must be 0 for queries regardless of opcode (RFC 1035)",
+      "vector": [
+        "set_field(qr, 1)",
+        "set_field(opcode, 0)"
+      ],
+      "type_of_violation": "Header Flag"
+    },
+    {
+      "description": "Query with QR=1 and opcode=1",
+      "violated_rule": "QR must be 0 for queries regardless of opcode (RFC 1035)",
+      "vector": [
+        "set_field(qr, 1)",
+        "set_field(opcode, 1)"
+      ],
+      "type_of_violation": "Header Flag"
+    },
+    {
+      "description": "Query with QR=1 and opcode=2",
+      "violated_rule": "QR must be 0 for queries regardless of opcode (RFC 1035)",
+      "vector": [
+        "set_field(qr, 1)",
+        "set_field(opcode, 2)"
+      ],
+      "type_of_violation": "Header Flag"
+    },
+    {
+      "description": "Query with QR=1 and opcode=3",
+      "violated_rule": "QR must be 0 for queries regardless of opcode (RFC 1035)",
+      "vector": [
+        "set_field(qr, 1)",
+        "set_field(opcode, 3)"
+      ],
+      "type_of_violation": "Header Flag"
+    },
+    {
+      "description": "Query with QR=1 and opcode=4",
+      "violated_rule": "QR must be 0 for queries regardless of opcode (RFC 1035)",
+      "vector": [
+        "set_field(qr, 1)",
+        "set_field(opcode, 4)"
+      ],
+      "type_of_violation": "Header Flag"
+    },
+    {
+      "description": "Query with QR=1 and opcode=5",
+      "violated_rule": "QR must be 0 for queries regardless of opcode (RFC 1035)",
+      "vector": [
+        "set_field(qr, 1)",
+        "set_field(opcode, 5)"
+      ],
+      "type_of_violation": "Header Flag"
+    },
+    {
+      "description": "Query with QR=1 and opcode=6",
+      "violated_rule": "QR must be 0 for queries regardless of opcode (RFC 1035)",
+      "vector": [
+        "set_field(qr, 1)",
+        "set_field(opcode, 6)"
+      ],
+      "type_of_violation": "Header Flag"
+    },
+    {
+      "description": "Query with obsolete IQUERY opcode (1)",
+      "violated_rule": "IQUERY (opcode 1) is obsolete and should not be used (RFC 3425)",
+      "vector": [
+        "set_field(opcode, 1)"
+      ],
+      "type_of_violation": "Field Value"
+    },
+    {
+      "description": "mDNS message with RA=1 variant 0",
+      "violated_rule": "In multicast DNS messages, RA must be set to zero (RFC 6762)",
+      "vector": [
+        "set_field(ra, 1)",
+        "set_field(destination, multicast)"
+      ],
+      "type_of_violation": "Header Flag"
+    },
+    {
+      "description": "UPDATE message with TC=1",
+      "violated_rule": "In UPDATE (Opcode=5), only QR bit is fully defined, TC is undefined (RFC 2136)",
+      "vector": [
+        "set_field(opcode, 5)",
+        "set_field(tc, 1)"
+      ],
+      "type_of_violation": "Header Flag"
+    },
+    {
+      "description": "UPDATE message with RD=1",
+      "violated_rule": "In UPDATE (Opcode=5), only QR bit is fully defined, RD is undefined (RFC 2136)",
+      "vector": [
+        "set_field(opcode, 5)",
+        "set_field(rd, 1)"
+      ],
+      "type_of_violation": "Header Flag"
+    },
+    {
+      "description": "UPDATE message with RA=1",
+      "violated_rule": "In UPDATE (Opcode=5), only QR bit is fully defined, RA is undefined (RFC 2136)",
+      "vector": [
+        "set_field(opcode, 5)",
+        "set_field(ra, 1)"
+      ],
+      "type_of_violation": "Header Flag"
+    },
+    {
+      "description": "UPDATE message with AD=1",
+      "violated_rule": "In UPDATE (Opcode=5), only QR bit is fully defined, AD is undefined (RFC 2136)",
+      "vector": [
+        "set_field(opcode, 5)",
+        "set_field(ad, 1)"
+      ],
+      "type_of_violation": "Header Flag"
+    },
+    {
+      "description": "UPDATE message with CD=1",
+      "violated_rule": "In UPDATE (Opcode=5), only QR bit is fully defined, CD is undefined (RFC 2136)",
+      "vector": [
+        "set_field(opcode, 5)",
+        "set_field(cd, 1)"
+      ],
+      "type_of_violation": "Header Flag"
+    },
+    {
+      "description": "QNAME with compression pointer in question section",
+      "violated_rule": "Name compression is not allowed in question section (RFC 1035 Section 4.1.4)",
+      "vector": [
+        "set_field(qname.label[0], 0xC00C)"
+      ],
+      "type_of_violation": "Encoding"
+    },
+    {
+      "description": "RR NAME with compression pointer creating circular reference",
+      "violated_rule": "Compression pointers must not create loops (RFC 1035 Section 4.1.4)",
+      "vector": [
+        "set_field(answer[0].name, 0xC00C)",
+        "set_field(offset_0x000C, 0xC00C)"
+      ],
+      "type_of_violation": "Encoding"
+    },
+    {
+      "description": "RR NAME compression pointer pointing to itself",
+      "violated_rule": "Self-referential compression pointer creates infinite loop (RFC 1035)",
+      "vector": [
+        "set_field(answer[0].name_at_offset_0x0C, 0xC00C)"
+      ],
+      "type_of_violation": "Encoding"
+    },
+    {
+      "description": "RR with negative TTL value",
+      "violated_rule": "TTL is unsigned 32-bit integer, cannot be negative (RFC 1035 Section 3.2.1)",
+      "vector": [
+        "set_field(answer[0].ttl, -1)"
+      ],
+      "type_of_violation": "Field Value"
+    },
+    {
+      "description": "RR with TTL exceeding 32-bit unsigned maximum",
+      "violated_rule": "TTL is 32-bit unsigned integer, maximum value is 4294967295",
+      "vector": [
+        "set_field(answer[0].ttl, 4294967296)"
+      ],
+      "type_of_violation": "Field Value"
+    },
+    {
+      "description": "RR with TTL value 4294967395 exceeding 32-bit limit",
+      "violated_rule": "TTL must fit in 32-bit unsigned integer",
+      "vector": [
+        "set_field(answer[0].ttl, 4294967395)"
+      ],
+      "type_of_violation": "Field Value"
+    },
+    {
+      "description": "RR with TTL value 4294977295 exceeding 32-bit limit",
+      "violated_rule": "TTL must fit in 32-bit unsigned integer",
+      "vector": [
+        "set_field(answer[0].ttl, 4294977295)"
+      ],
+      "type_of_violation": "Field Value"
+    },
+    {
+      "description": "RR with RDLENGTH=10 but actual RDATA length=5",
+      "violated_rule": "RDLENGTH must accurately reflect the length of RDATA (RFC 1035 Section 3.2.1)",
+      "vector": [
+        "set_field(answer[0].rdlength, 10)",
+        "set_field(answer[0].rdata, 'X' * 5)"
+      ],
+      "type_of_violation": "Length"
+    },
+    {
+      "description": "RR with RDLENGTH=10 but actual RDATA length=20",
+      "violated_rule": "RDLENGTH must accurately reflect the length of RDATA (RFC 1035 Section 3.2.1)",
+      "vector": [
+        "set_field(answer[0].rdlength, 10)",
+        "set_field(answer[0].rdata, 'X' * 20)"
+      ],
+      "type_of_violation": "Length"
+    },
+    {
+      "description": "RR with RDLENGTH=10 but actual RDATA length=200",
+      "violated_rule": "RDLENGTH must accurately reflect the length of RDATA (RFC 1035 Section 3.2.1)",
+      "vector": [
+        "set_field(answer[0].rdlength, 10)",
+        "set_field(answer[0].rdata, 'X' * 200)"
+      ],
+      "type_of_violation": "Length"
+    },
+    {
+      "description": "RR with RDLENGTH=50 but actual RDATA length=5",
+      "violated_rule": "RDLENGTH must accurately reflect the length of RDATA (RFC 1035 Section 3.2.1)",
+      "vector": [
+        "set_field(answer[0].rdlength, 50)",
+        "set_field(answer[0].rdata, 'X' * 5)"
+      ],
+      "type_of_violation": "Length"
+    },
+    {
+      "description": "RR with RDLENGTH=50 but actual RDATA length=20",
+      "violated_rule": "RDLENGTH must accurately reflect the length of RDATA (RFC 1035 Section 3.2.1)",
+      "vector": [
+        "set_field(answer[0].rdlength, 50)",
+        "set_field(answer[0].rdata, 'X' * 20)"
+      ],
+      "type_of_violation": "Length"
+    },
+    {
+      "description": "RR with RDLENGTH=50 but actual RDATA length=200",
+      "violated_rule": "RDLENGTH must accurately reflect the length of RDATA (RFC 1035 Section 3.2.1)",
+      "vector": [
+        "set_field(answer[0].rdlength, 50)",
+        "set_field(answer[0].rdata, 'X' * 200)"
+      ],
+      "type_of_violation": "Length"
+    },
+    {
+      "description": "RR with RDLENGTH=100 but actual RDATA length=5",
+      "violated_rule": "RDLENGTH must accurately reflect the length of RDATA (RFC 1035 Section 3.2.1)",
+      "vector": [
+        "set_field(answer[0].rdlength, 100)",
+        "set_field(answer[0].rdata, 'X' * 5)"
+      ],
+      "type_of_violation": "Length"
+    },
+    {
+      "description": "RR with RDLENGTH=100 but actual RDATA length=20",
+      "violated_rule": "RDLENGTH must accurately reflect the length of RDATA (RFC 1035 Section 3.2.1)",
+      "vector": [
+        "set_field(answer[0].rdlength, 100)",
+        "set_field(answer[0].rdata, 'X' * 20)"
+      ],
+      "type_of_violation": "Length"
+    },
+    {
+      "description": "RR with RDLENGTH=100 but actual RDATA length=200",
+      "violated_rule": "RDLENGTH must accurately reflect the length of RDATA (RFC 1035 Section 3.2.1)",
+      "vector": [
+        "set_field(answer[0].rdlength, 100)",
+        "set_field(answer[0].rdata, 'X' * 200)"
+      ],
+      "type_of_violation": "Length"
+    },
+    {
+      "description": "OPT RR in answer section",
+      "violated_rule": "OPT RR must only appear in additional section (RFC 6891 Section 6.1.1)",
+      "vector": [
+        "move_field(opt_rr, answer_section)",
+        "set_field(ancount, 1)",
+        "set_field(arcount, 0)"
+      ],
+      "type_of_violation": "Section Content"
+    },
+    {
+      "description": "TCP-KEEPALIVE with invalid OPTION-LENGTH=1",
+      "violated_rule": "TCP-KEEPALIVE OPTION-LENGTH must be 0 or 2 (RFC 7828 Section 3)",
+      "vector": [
+        "set_field(additional[0].rdata.tcp_keepalive.option_length, 1)"
+      ],
+      "type_of_violation": "Length"
+    },
+    {
+      "description": "TCP-KEEPALIVE with invalid OPTION-LENGTH=3",
+      "violated_rule": "TCP-KEEPALIVE OPTION-LENGTH must be 0 or 2 (RFC 7828 Section 3)",
+      "vector": [
+        "set_field(additional[0].rdata.tcp_keepalive.option_length, 3)"
+      ],
+      "type_of_violation": "Length"
+    },
+    {
+      "description": "TCP-KEEPALIVE with invalid OPTION-LENGTH=4",
+      "violated_rule": "TCP-KEEPALIVE OPTION-LENGTH must be 0 or 2 (RFC 7828 Section 3)",
+      "vector": [
+        "set_field(additional[0].rdata.tcp_keepalive.option_length, 4)"
+      ],
+      "type_of_violation": "Length"
+    },
+    {
+      "description": "TCP-KEEPALIVE with invalid OPTION-LENGTH=5",
+      "violated_rule": "TCP-KEEPALIVE OPTION-LENGTH must be 0 or 2 (RFC 7828 Section 3)",
+      "vector": [
+        "set_field(additional[0].rdata.tcp_keepalive.option_length, 5)"
+      ],
+      "type_of_violation": "Length"
+    },
+    {
+      "description": "TCP-KEEPALIVE with invalid OPTION-LENGTH=6",
+      "violated_rule": "TCP-KEEPALIVE OPTION-LENGTH must be 0 or 2 (RFC 7828 Section 3)",
+      "vector": [
+        "set_field(additional[0].rdata.tcp_keepalive.option_length, 6)"
+      ],
+      "type_of_violation": "Length"
+    },
+    {
+      "description": "TCP-KEEPALIVE with invalid OPTION-LENGTH=7",
+      "violated_rule": "TCP-KEEPALIVE OPTION-LENGTH must be 0 or 2 (RFC 7828 Section 3)",
+      "vector": [
+        "set_field(additional[0].rdata.tcp_keepalive.option_length, 7)"
+      ],
+      "type_of_violation": "Length"
+    },
+    {
+      "description": "TCP-KEEPALIVE with invalid OPTION-LENGTH=8",
+      "violated_rule": "TCP-KEEPALIVE OPTION-LENGTH must be 0 or 2 (RFC 7828 Section 3)",
+      "vector": [
+        "set_field(additional[0].rdata.tcp_keepalive.option_length, 8)"
+      ],
+      "type_of_violation": "Length"
+    },
+    {
+      "description": "TCP-KEEPALIVE with invalid OPTION-LENGTH=9",
+      "violated_rule": "TCP-KEEPALIVE OPTION-LENGTH must be 0 or 2 (RFC 7828 Section 3)",
+      "vector": [
+        "set_field(additional[0].rdata.tcp_keepalive.option_length, 9)"
+      ],
+      "type_of_violation": "Length"
+    },
+    {
+      "description": "TCP-KEEPALIVE with invalid OPTION-LENGTH=10",
+      "violated_rule": "TCP-KEEPALIVE OPTION-LENGTH must be 0 or 2 (RFC 7828 Section 3)",
+      "vector": [
+        "set_field(additional[0].rdata.tcp_keepalive.option_length, 10)"
+      ],
+      "type_of_violation": "Length"
+    },
+    {
+      "description": "CAA record with Tag Length=0",
+      "violated_rule": "CAA Tag Length must be at least 1 (RFC 6844 Section 5.1)",
+      "vector": [
+        "set_field(answer[0].rdata.caa.tag_length, 0)"
+      ],
+      "type_of_violation": "Length"
+    },
+    {
+      "description": "CAA record with empty Tag variant 0",
+      "violated_rule": "CAA Tag Length must be at least 1",
+      "vector": [
+        "set_field(answer[0].rdata.caa.tag_length, 0)",
+        "set_field(answer[0].type, 257)"
+      ],
+      "type_of_violation": "Length"
+    },
+    {
+      "description": "CAA record with non-ASCII Tag",
+      "violated_rule": "CAA Tag must be ASCII characters a-z, A-Z, 0-9 (RFC 6844 Section 5.1)",
+      "vector": [
+        "set_field(answer[0].rdata.caa.tag, 'issu€')"
+      ],
+      "type_of_violation": "Encoding"
+    },
+    {
+      "description": "CAA record with invalid character '!' in Tag",
+      "violated_rule": "CAA Tag must be ASCII alphanumeric only",
+      "vector": [
+        "set_field(answer[0].rdata.caa.tag, 'issue!')"
+      ],
+      "type_of_violation": "Encoding"
+    },
+    {
+      "description": "CAA record with invalid character '@' in Tag",
+      "violated_rule": "CAA Tag must be ASCII alphanumeric only",
+      "vector": [
+        "set_field(answer[0].rdata.caa.tag, 'issue@')"
+      ],
+      "type_of_violation": "Encoding"
+    },
+    {
+      "description": "CAA record with invalid character '#' in Tag",
+      "violated_rule": "CAA Tag must be ASCII alphanumeric only",
+      "vector": [
+        "set_field(answer[0].rdata.caa.tag, 'issue#')"
+      ],
+      "type_of_violation": "Encoding"
+    },
+    {
+      "description": "CAA record with invalid character '$' in Tag",
+      "violated_rule": "CAA Tag must be ASCII alphanumeric only",
+      "vector": [
+        "set_field(answer[0].rdata.caa.tag, 'issue$')"
+      ],
+      "type_of_violation": "Encoding"
+    },
+    {
+      "description": "CAA record with invalid character '%' in Tag",
+      "violated_rule": "CAA Tag must be ASCII alphanumeric only",
+      "vector": [
+        "set_field(answer[0].rdata.caa.tag, 'issue%')"
+      ],
+      "type_of_violation": "Encoding"
+    },
+    {
+      "description": "CAA record with invalid character '^' in Tag",
+      "violated_rule": "CAA Tag must be ASCII alphanumeric only",
+      "vector": [
+        "set_field(answer[0].rdata.caa.tag, 'issue^')"
+      ],
+      "type_of_violation": "Encoding"
+    },
+    {
+      "description": "CAA record with invalid character '&' in Tag",
+      "violated_rule": "CAA Tag must be ASCII alphanumeric only",
+      "vector": [
+        "set_field(answer[0].rdata.caa.tag, 'issue&')"
+      ],
+      "type_of_violation": "Encoding"
+    },
+    {
+      "description": "CAA record with invalid character '*' in Tag",
+      "violated_rule": "CAA Tag must be ASCII alphanumeric only",
+      "vector": [
+        "set_field(answer[0].rdata.caa.tag, 'issue*')"
+      ],
+      "type_of_violation": "Encoding"
+    },
+    {
+      "description": "CAA record with invalid character ')' in Tag",
+      "violated_rule": "CAA Tag must be ASCII alphanumeric only",
+      "vector": [
+        "set_field(answer[0].rdata.caa.tag, 'issue)')"
+      ],
+      "type_of_violation": "Encoding"
+    },
+    {
+      "description": "CAA record with invalid character ' ' in Tag",
+      "violated_rule": "CAA Tag must be ASCII alphanumeric only",
+      "vector": [
+        "set_field(answer[0].rdata.caa.tag, 'issue ')"
+      ],
+      "type_of_violation": "Encoding"
+    },
+    {
+      "description": "CAA record with invalid character '\\t' in Tag",
+      "violated_rule": "CAA Tag must be ASCII alphanumeric only",
+      "vector": [
+        "set_field(answer[0].rdata.caa.tag, 'issue\t')"
+      ],
+      "type_of_violation": "Encoding"
+    },
+    {
+      "description": "CAA record with invalid character '\\n' in Tag",
+      "violated_rule": "CAA Tag must be ASCII alphanumeric only",
+      "vector": [
+        "set_field(answer[0].rdata.caa.tag, 'issue\n')"
+      ],
+      "type_of_violation": "Encoding"
+    },
+    {
+      "description": "QR, AA, and RA all set in query variant 0",
+      "violated_rule": "Multiple flag violations in single query",
+      "vector": [
+        "set_field(qr, 1)",
+        "set_field(aa, 1)",
+        "set_field(ra, 1)"
+      ],
+      "type_of_violation": "Header Flag"
+    },
+    {
+      "description": "QR, Z, and RA violating multiple rules variant 0",
+      "violated_rule": "Multiple flag violations in single query",
+      "vector": [
+        "set_field(qr, 1)",
+        "set_field(z, 1)",
+        "set_field(ra, 1)"
+      ],
+      "type_of_violation": "Header Flag"
+    }
+  ]
+}

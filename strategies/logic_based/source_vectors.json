@@ -1,0 +1,1088 @@
+{
+  "Temporal_Logic_Contradictions": [
+    {
+      "description": "Query claims to be truncated (TC=1) but has no actual content to truncate (all counts=0)",
+      "vector": [
+        "set_field(tc, 1)",
+        "set_field(qdcount, 0)",
+        "set_field(ancount, 0)",
+        "set_field(nscount, 0)",
+        "set_field(arcount, 0)"
+      ]
+    },
+    {
+      "description": "Query with response code indicating error (RCODE=2 ServFail) but requesting data",
+      "vector": [
+        "set_field(qr, 0)",
+        "set_field(rcode, 2)",
+        "set_field(qdcount, 1)"
+      ]
+    }
+  ],
+  "State_Inconsistency_Contradictions": [
+    {
+      "description": "Query is marked as response (QR=1) but has empty answer section (ANCOUNT=0)",
+      "vector": [
+        "set_field(qr, 1)",
+        "set_field(ancount, 0)",
+        "set_field(qdcount, 1)"
+      ]
+    }
+  ],
+  "Semantic_Absurdity_Contradictions": [
+    {
+      "description": "DSO message (Opcode=6) with standard query question section",
+      "vector": [
+        "set_field(opcode, 6)",
+        "set_field(qdcount, 1)",
+        "add_field(question[0], qname='example.com')"
+      ]
+    }
+  ],
+  "Cross_Field_Dependency_Violations": [
+    {
+      "description": "QTYPE=IXFR (251) without SOA serial in additional section",
+      "vector": [
+        "set_field(qtype, 251)",
+        "set_field(arcount, 0)"
+      ]
+    }
+  ],
+  "Encoding_Logic_Contradictions": [
+    {
+      "description": "QNAME label declares length 10 but only 5 bytes of data present",
+      "vector": [
+        "set_field(qname.label[0].length, 10)",
+        "set_field(qname.label[0].data, 'hello')"
+      ]
+    },
+    {
+      "description": "RDLENGTH claims 100 bytes but RDATA only contains 20 bytes",
+      "vector": [
+        "set_field(ancount, 1)",
+        "set_field(answer[0].rdlength, 100)",
+        "set_field(answer[0].rdata, 'X' * 20)"
+      ]
+    },
+    {
+      "description": "Label length byte indicates 63 but followed immediately by another label byte",
+      "vector": [
+        "set_field(qname.label[0].length, 63)",
+        "set_field(qname.label[0].data, 'A' * 63)",
+        "set_field(qname.label[1].length, 63)",
+        "set_field(qname.label[1].data, 'B' * 63)",
+        "set_field(qname.label[2].length, 63)",
+        "set_field(qname.label[2].data, 'C' * 63)",
+        "set_field(qname.label[3].length, 63)",
+        "set_field(qname.label[3].data, 'D' * 63)"
+      ]
+    },
+    {
+      "description": "CAA record declares Tag Length 5 but Tag string is 10 characters",
+      "vector": [
+        "set_field(ancount, 1)",
+        "set_field(answer[0].type, 257)",
+        "set_field(answer[0].rdata.caa.tag_length, 5)",
+        "set_field(answer[0].rdata.caa.tag, 'issuewild')"
+      ]
+    }
+  ],
+  "Question_Answer_Contradictions": [
+    {
+      "description": "Query asks for A record but answer section contains AAAA record",
+      "vector": [
+        "set_field(qtype, 1)",
+        "set_field(ancount, 1)",
+        "set_field(answer[0].type, 28)"
+      ]
+    },
+    {
+      "description": "QNAME is example.com but answer RR NAME is different.com",
+      "vector": [
+        "set_field(qname, 'example.com')",
+        "set_field(ancount, 1)",
+        "set_field(answer[0].name, 'different.com')"
+      ]
+    },
+    {
+      "description": "QCLASS=IN (1) but answer RR has CLASS=CH (3)",
+      "vector": [
+        "set_field(qclass, 1)",
+        "set_field(ancount, 1)",
+        "set_field(answer[0].class, 3)"
+      ]
+    },
+    {
+      "description": "Query for CNAME but answer section has direct A record without CNAME chain",
+      "vector": [
+        "set_field(qtype, 5)",
+        "set_field(ancount, 1)",
+        "set_field(answer[0].type, 1)"
+      ]
+    },
+    {
+      "description": "Wildcard query (* ALL) but ANCOUNT=0 suggesting no records",
+      "vector": [
+        "set_field(qtype, 255)",
+        "set_field(qclass, 255)",
+        "set_field(ancount, 0)",
+        "set_field(qr, 1)",
+        "set_field(rcode, 0)"
+      ]
+    }
+  ],
+  "Authority_Section_Contradictions": [
+    {
+      "description": "SOA record in authority section but AA flag not set",
+      "vector": [
+        "set_field(aa, 0)",
+        "set_field(nscount, 1)",
+        "set_field(authority[0].type, 6)"
+      ]
+    },
+    {
+      "description": "Authority section has NS records pointing to QNAME itself (circular delegation)",
+      "vector": [
+        "set_field(qname, 'example.com')",
+        "set_field(nscount, 1)",
+        "set_field(authority[0].type, 2)",
+        "set_field(authority[0].rdata, 'example.com')"
+      ]
+    },
+    {
+      "description": "NSCOUNT=0 but RCODE=0 with empty answer suggests authority needed",
+      "vector": [
+        "set_field(qr, 1)",
+        "set_field(ancount, 0)",
+        "set_field(nscount, 0)",
+        "set_field(rcode, 0)",
+        "set_field(aa, 0)"
+      ]
+    }
+  ],
+  "Class_Type_Semantic_Conflicts": [
+    {
+      "description": "Hesiod class (4) with modern DNSSEC record types",
+      "vector": [
+        "set_field(qclass, 4)",
+        "set_field(qtype, 46)"
+      ]
+    }
+  ],
+  "Update_Message_Contradictions": [
+    {
+      "description": "UPDATE message with ZOCOUNT=0 (no zone specified)",
+      "vector": [
+        "set_field(opcode, 5)",
+        "set_field(qdcount, 0)"
+      ]
+    },
+    {
+      "description": "UPDATE message requests recursion (RD=1) which makes no sense",
+      "vector": [
+        "set_field(opcode, 5)",
+        "set_field(rd, 1)"
+      ]
+    }
+  ],
+  "Zone_Transfer_Contradictions": [
+    {
+      "description": "AXFR query (252) over UDP instead of TCP",
+      "vector": [
+        "set_field(qtype, 252)",
+        "set_field(protocol, 'udp')"
+      ]
+    },
+    {
+      "description": "AXFR query with EDNS0 requesting fragmentation hints",
+      "vector": [
+        "set_field(qtype, 252)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].class, 512)"
+      ]
+    }
+  ],
+  "Multicast_DNS_Contradictions": [
+    {
+      "description": "mDNS query with RA=1 which must be zero in mDNS (RFC 6762)",
+      "vector": [
+        "set_field(destination, '224.0.0.251')",
+        "set_field(ra, 1)"
+      ]
+    }
+  ],
+  "Compression_Pointer_Logic_Errors": [
+    {
+      "description": "Compression pointer chain depth exceeds 10 hops creating processing overhead",
+      "vector": [
+        "create_compression_chain(depth=15)"
+      ]
+    },
+    {
+      "description": "Compression pointer in answer pointing to question section which may be dropped",
+      "vector": [
+        "set_field(ancount, 1)",
+        "set_field(answer[0].name, 0xC00C)"
+      ]
+    },
+    {
+      "description": "Two compression pointers pointing to each other creating circular dependency",
+      "vector": [
+        "set_field(ancount, 2)",
+        "set_field(answer[0].name_at_offset_50, 0xC064)",
+        "set_field(answer[1].name_at_offset_100, 0xC032)"
+      ]
+    }
+  ],
+  "TTL_Semantics_Contradictions": [
+    {
+      "description": "Answer RR with TTL=0 but claiming to be authoritative (AA=1)",
+      "vector": [
+        "set_field(qr, 1)",
+        "set_field(aa, 1)",
+        "set_field(ancount, 1)",
+        "set_field(answer[0].ttl, 0)"
+      ]
+    },
+    {
+      "description": "SOA record with TTL=0 which makes no sense for zone authority",
+      "vector": [
+        "set_field(ancount, 1)",
+        "set_field(answer[0].type, 6)",
+        "set_field(answer[0].ttl, 0)"
+      ]
+    },
+    {
+      "description": "RRSIG record TTL exceeds the TTL of signed RRset",
+      "vector": [
+        "set_field(ancount, 2)",
+        "set_field(answer[0].type, 1)",
+        "set_field(answer[0].ttl, 300)",
+        "set_field(answer[1].type, 46)",
+        "set_field(answer[1].ttl, 3600)"
+      ]
+    }
+  ],
+  "Wildcard_Query_Contradictions": [
+    {
+      "description": "Wildcard in QNAME (*.example.com) but asking for SOA which shouldn't wildcard",
+      "vector": [
+        "set_field(qname, '*.example.com')",
+        "set_field(qtype, 6)"
+      ]
+    }
+  ],
+  "Hierarchical_Namespace_Violations": [
+    {
+      "description": "TLSA record query without _tcp/_udp prefix in name",
+      "vector": [
+        "set_field(qname, '_443.example.com')",
+        "set_field(qtype, 52)"
+      ]
+    }
+  ],
+  "Priority_Ordering_Contradictions": [
+    {
+      "description": "MX record with preference 0 and preference 65535 both in answer section",
+      "vector": [
+        "set_field(ancount, 2)",
+        "set_field(answer[0].type, 15)",
+        "set_field(answer[0].rdata.mx.preference, 0)",
+        "set_field(answer[1].type, 15)",
+        "set_field(answer[1].rdata.mx.preference, 65535)"
+      ]
+    },
+    {
+      "description": "SRV record with priority 0 and weight 0 (highest priority but no load balancing)",
+      "vector": [
+        "set_field(ancount, 1)",
+        "set_field(answer[0].type, 33)",
+        "set_field(answer[0].rdata.srv.priority, 0)",
+        "set_field(answer[0].rdata.srv.weight, 0)"
+      ]
+    },
+    {
+      "description": "Multiple SRV records with same priority but inconsistent weights",
+      "vector": [
+        "set_field(ancount, 3)",
+        "set_field(answer[0].type, 33)",
+        "set_field(answer[0].rdata.srv.priority, 10)",
+        "set_field(answer[0].rdata.srv.weight, 100)",
+        "set_field(answer[1].type, 33)",
+        "set_field(answer[1].rdata.srv.priority, 10)",
+        "set_field(answer[1].rdata.srv.weight, 0)",
+        "set_field(answer[2].type, 33)",
+        "set_field(answer[2].rdata.srv.priority, 10)",
+        "set_field(answer[2].rdata.srv.weight, 50)"
+      ]
+    },
+    {
+      "description": "NAPTR record with order 0 but replacement field is empty",
+      "vector": [
+        "set_field(ancount, 1)",
+        "set_field(answer[0].type, 35)",
+        "set_field(answer[0].rdata.naptr.order, 0)",
+        "set_field(answer[0].rdata.naptr.replacement, '')"
+      ]
+    }
+  ],
+  "Security_Policy_Contradictions": [
+    {
+      "description": "CAA query without DNSSEC but expecting authenticated policy",
+      "vector": [
+        "set_field(qtype, 257)",
+        "set_field(arcount, 0)"
+      ]
+    }
+  ],
+  "Temporal_Window_Violations": [
+    {
+      "description": "SOA serial number rollback (smaller than previous)",
+      "vector": [
+        "set_field(ancount, 1)",
+        "set_field(answer[0].type, 6)",
+        "set_field(answer[0].rdata.soa.serial, 1)"
+      ]
+    }
+  ],
+  "Load_Balancing_Logic_Errors": [
+    {
+      "description": "All SRV records have weight 0 (no load balancing possible)",
+      "vector": [
+        "set_field(ancount, 3)",
+        "set_field(answer[0].type, 33)",
+        "set_field(answer[0].rdata.srv.weight, 0)",
+        "set_field(answer[1].type, 33)",
+        "set_field(answer[1].rdata.srv.weight, 0)",
+        "set_field(answer[2].type, 33)",
+        "set_field(answer[2].rdata.srv.weight, 0)"
+      ]
+    },
+    {
+      "description": "Single SRV record with priority 0 and weight 65535 (no alternatives)",
+      "vector": [
+        "set_field(ancount, 1)",
+        "set_field(answer[0].type, 33)",
+        "set_field(answer[0].rdata.srv.priority, 0)",
+        "set_field(answer[0].rdata.srv.weight, 65535)"
+      ]
+    },
+    {
+      "description": "Round-robin A records with vastly different TTLs causing desync",
+      "vector": [
+        "set_field(ancount, 3)",
+        "set_field(answer[0].type, 1)",
+        "set_field(answer[0].ttl, 60)",
+        "set_field(answer[1].type, 1)",
+        "set_field(answer[1].ttl, 3600)",
+        "set_field(answer[2].type, 1)",
+        "set_field(answer[2].ttl, 86400)"
+      ]
+    }
+  ],
+  "Referral_Chain_Contradictions": [
+    {
+      "description": "NS referral without glue records for out-of-bailiwick nameserver",
+      "vector": [
+        "set_field(qr, 1)",
+        "set_field(aa, 0)",
+        "set_field(ancount, 0)",
+        "set_field(nscount, 1)",
+        "set_field(authority[0].type, 2)",
+        "set_field(authority[0].rdata, 'ns.external.com'),",
+        "set_field(arcount, 0)"
+      ]
+    },
+    {
+      "description": "Glue record IP version mismatch with query type",
+      "vector": [
+        "set_field(qtype, 28)",
+        "set_field(nscount, 1)",
+        "set_field(arcount, 1)",
+        "set_field(additional[0].type, 1)"
+      ]
+    },
+    {
+      "description": "Referral with AA=1 claiming authority but providing delegation",
+      "vector": [
+        "set_field(qr, 1)",
+        "set_field(aa, 1)",
+        "set_field(ancount, 0)",
+        "set_field(nscount, 1)",
+        "set_field(authority[0].type, 2)"
+      ]
+    }
+  ],
+  "DNSSEC_Chain_Logic_Errors": [
+    {
+      "description": "CDS/CDNSKEY query to authoritative server with CD=1 (defeats purpose)",
+      "vector": [
+        "set_field(qtype, 59)",
+        "set_field(cd, 1)"
+      ]
+    }
+  ],
+  "Service_Discovery_Contradictions": [
+    {
+      "description": "SRV query for service without protocol designation",
+      "vector": [
+        "set_field(qname, '_http.example.com')",
+        "set_field(qtype, 33)"
+      ]
+    },
+    {
+      "description": "PTR query in service discovery context without _services label",
+      "vector": [
+        "set_field(qname, '_tcp.local')",
+        "set_field(qtype, 12)"
+      ]
+    },
+    {
+      "description": "NAPTR query with invalid service field syntax",
+      "vector": [
+        "set_field(qtype, 35)",
+        "set_field(ancount, 1)",
+        "set_field(answer[0].rdata.naptr.service, 'invalid+service')"
+      ]
+    }
+  ],
+  "Amplification_Attack_Patterns": [
+    {
+      "description": "TXT query to domain with large TXT records (amplification)",
+      "vector": [
+        "set_field(qtype, 16)",
+        "set_field(qname, 'large-txt.example.com')"
+      ]
+    }
+  ],
+  "Forwarding_Loop_Patterns": [
+    {
+      "description": "Query forwarded back to originating resolver (loop detection failure)",
+      "vector": [
+        "set_field(source_ip, 'resolver_a')",
+        "set_field(destination, 'resolver_a')"
+      ]
+    }
+  ],
+  "Transaction_Authentication_Conflicts": [
+    {
+      "description": "SIG(0) signature on query with QR=1 (response flag)",
+      "vector": [
+        "set_field(qr, 1)",
+        "set_field(arcount, 1)",
+        "set_field(additional[0].type, 24)"
+      ]
+    }
+  ],
+  "Resource_Record_Set_Violations": [
+    {
+      "description": "RRset with mixed TTL values (violates RRset coherency)",
+      "vector": [
+        "set_field(ancount, 3)",
+        "set_field(answer[0].type, 1)",
+        "set_field(answer[0].ttl, 300)",
+        "set_field(answer[1].type, 1)",
+        "set_field(answer[1].ttl, 600)",
+        "set_field(answer[2].type, 1)",
+        "set_field(answer[2].ttl, 900)"
+      ]
+    },
+    {
+      "description": "RRset with mixed CLASS values (invalid RRset)",
+      "vector": [
+        "set_field(ancount, 2)",
+        "set_field(answer[0].type, 1)",
+        "set_field(answer[0].class, 1)",
+        "set_field(answer[1].type, 1)",
+        "set_field(answer[1].class, 3)"
+      ]
+    },
+    {
+      "description": "CNAME with other records at same name (CNAME exclusivity violation)",
+      "vector": [
+        "set_field(ancount, 2)",
+        "set_field(answer[0].type, 5)",
+        "set_field(answer[0].name, 'www.example.com')",
+        "set_field(answer[1].type, 1)",
+        "set_field(answer[1].name, 'www.example.com')"
+      ]
+    },
+    {
+      "description": "DNAME with NS record at same name (delegation conflict)",
+      "vector": [
+        "set_field(ancount, 2)",
+        "set_field(answer[0].type, 39)",
+        "set_field(answer[1].type, 2)"
+      ]
+    }
+  ],
+  "Malformed_Label_Encoding_Contradictions": [
+    {
+      "description": "QNAME label length byte 0x3F (63) followed immediately by compression pointer",
+      "vector": [
+        "set_field(qname.label[0].length, 63)",
+        "set_field(qname.label[0].data, 'A' * 63)",
+        "set_field(qname.label[1], 0xC00C)"
+      ]
+    },
+    {
+      "description": "QNAME label with length 255 claiming full byte range",
+      "vector": [
+        "set_field(qname.label[0].length, 255)",
+        "set_field(qname.label[0].data, 'X' * 100)"
+      ]
+    },
+    {
+      "description": "QNAME with alternating valid and invalid length bytes",
+      "vector": [
+        "set_field(qname.label[0].length, 5)",
+        "set_field(qname.label[0].data, 'hello')",
+        "set_field(qname.label[1].length, 192)",
+        "set_field(qname.label[2].length, 4)",
+        "set_field(qname.label[2].data, 'test')"
+      ]
+    },
+    {
+      "description": "QNAME with label length byte 0x40 (bit 6 set, invalid pattern)",
+      "vector": [
+        "set_field(qname.label[0].length, 0x40)"
+      ]
+    }
+  ],
+  "Pathological_Compression_Patterns": [
+    {
+      "description": "Compression pointer chain with 50 levels of indirection",
+      "vector": [
+        "create_compression_chain(depth=50, all_forward_references=true)"
+      ]
+    },
+    {
+      "description": "Multiple compression pointers all pointing to same invalid offset",
+      "vector": [
+        "set_field(qname.label[0], 0xC0AA)",
+        "set_field(question[0].additional_label, 0xC0AA)"
+      ]
+    },
+    {
+      "description": "Compression pointer loop with 3 pointers forming triangle",
+      "vector": [
+        "set_field(offset_0x0020, 0xC030)",
+        "set_field(offset_0x0030, 0xC040)",
+        "set_field(offset_0x0040, 0xC020)"
+      ]
+    }
+  ],
+  "Question_Section_Structural_Anomalies": [
+    {
+      "description": "Question section with QTYPE field missing",
+      "vector": [
+        "set_field(qdcount, 1)",
+        "set_field(question[0].qname, 'example.com')",
+        "omit_field(question[0].qtype)"
+      ]
+    },
+    {
+      "description": "QDCOUNT=0 with ANCOUNT>0 in query (answers without questions)",
+      "vector": [
+        "set_field(qr, 0)",
+        "set_field(qdcount, 0)",
+        "set_field(ancount, 3)"
+      ]
+    },
+    {
+      "description": "QTYPE field with high byte set (beyond standard range 0-255)",
+      "vector": [
+        "set_field(qtype, 0x0100)"
+      ]
+    }
+  ],
+  "Header_Field_Bit_Manipulation": [
+    {
+      "description": "Query with alternating bit pattern in flags (0xAAAA)",
+      "vector": [
+        "set_field(flags_raw, 0xAAAA)"
+      ]
+    },
+    {
+      "description": "Query flags with only QR bit clear, all others set",
+      "vector": [
+        "set_field(flags_raw, 0x7FFF)"
+      ]
+    }
+  ],
+  "Protocol_State_Machine_Violations": [
+    {
+      "description": "Query with NOTIFY opcode but multiple questions",
+      "vector": [
+        "set_field(opcode, 4)",
+        "set_field(qdcount, 10)"
+      ]
+    },
+    {
+      "description": "Query combining features from multiple opcodes",
+      "vector": [
+        "set_field(opcode, 0)",
+        "set_field(qdcount, 0)",
+        "set_field(ancount, 5)",
+        "set_field(nscount, 5)"
+      ]
+    }
+  ],
+  "Packet_Boundary_Exploits": [
+    {
+      "description": "Query claiming to be 1 byte total length",
+      "vector": [
+        "set_field(packet_length, 1)"
+      ]
+    }
+  ],
+  "Label_Boundary_Exploitation": [
+    {
+      "description": "QNAME label length byte 0x3F (63) but data is only 32 bytes",
+      "vector": [
+        "set_field(qname.label[0].length, 63)",
+        "set_field(qname.label[0].data, 'X' * 32)"
+      ]
+    },
+    {
+      "description": "QNAME with label declaring length 50 but contains compression pointer at byte 25",
+      "vector": [
+        "set_field(qname.label[0].length, 50)",
+        "set_field(qname.label[0].data, 'A' * 24 + '\\xC0\\x0C' + 'B' * 24)"
+      ]
+    },
+    {
+      "description": "QNAME label with length claiming 10 but data contains only compression pointer",
+      "vector": [
+        "set_field(qname.label[0].length, 10)",
+        "set_field(qname.label[0].data, '\\xC0\\x0C')"
+      ]
+    }
+  ],
+  "Integer_Overflow_Boundary_Probes": [
+    {
+      "description": "EDNS option with OPTION-LENGTH of 65535",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], custom)",
+        "set_field(additional[0].rdata.options[0].option_length, 65535)"
+      ]
+    },
+    {
+      "description": "TCP length prefix claiming packet is 65535 bytes",
+      "vector": [
+        "set_field(protocol, 'tcp')",
+        "set_field(tcp_length_prefix, 65535)"
+      ]
+    }
+  ],
+  "Bit_Pattern_Fuzzing": [
+    {
+      "description": "Query flags with single bit walking pattern (testing each bit)",
+      "vector": [
+        "set_field(flags_raw, 0x0001)"
+      ]
+    }
+  ],
+  "QNAME_Encoding_Corner_Cases": [
+    {
+      "description": "QNAME with trailing dot but no root label (malformed FQDN)",
+      "vector": [
+        "set_field(qname, 'example.com.')",
+        "omit_field(qname.root_label)"
+      ]
+    },
+    {
+      "description": "QNAME with leading dot (.example.com)",
+      "vector": [
+        "set_field(qname, '.example.com')"
+      ]
+    }
+  ],
+  "Reverse_DNS_Malformations": [
+    {
+      "description": "PTR query with malformed IP in in-addr.arpa (5 octets)",
+      "vector": [
+        "set_field(qname, '1.2.3.4.5.in-addr.arpa')",
+        "set_field(qtype, 12)"
+      ]
+    },
+    {
+      "description": "PTR query with mixed case in-addr.ARPA",
+      "vector": [
+        "set_field(qname, '1.168.192.10.IN-ADDR.ARPA')",
+        "set_field(qtype, 12)"
+      ]
+    }
+  ],
+  "DNSSEC_Algorithm_Confusion": [
+    {
+      "description": "N3U option listing NSEC3 hash algorithm >1 (only SHA-1 defined)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "add_field(additional[0].rdata.options[0], n3u)",
+        "set_field(additional[0].rdata.options[0].alg_codes, [5])"
+      ]
+    }
+  ],
+  "Timing_Attack_Patterns": [
+    {
+      "description": "Query with compression pointer requiring maximum dereferencing time",
+      "vector": [
+        "create_compression_chain(depth=100, optimize_for_slowness=true)"
+      ]
+    }
+  ],
+  "Parser_State_Confusion": [
+    {
+      "description": "Query with packet ending abruptly mid-QNAME label",
+      "vector": [
+        "set_field(qname.label[0].length, 50)",
+        "set_field(qname.label[0].data, 'ABCDE')",
+        "truncate_packet_here()"
+      ]
+    }
+  ],
+  "State_Machine_Edge_Cases": [
+    {
+      "description": "Query with UPDATE opcode but ZOCOUNT=0 (no zone specified)",
+      "vector": [
+        "set_field(opcode, 5)",
+        "set_field(qdcount, 0)",
+        "set_field(ancount, 1)",
+        "set_field(nscount, 1)"
+      ]
+    },
+    {
+      "description": "Query with NOTIFY opcode but empty question section",
+      "vector": [
+        "set_field(opcode, 4)",
+        "set_field(qdcount, 0)"
+      ]
+    },
+    {
+      "description": "Query with DSO opcode but containing standard question",
+      "vector": [
+        "set_field(opcode, 6)",
+        "set_field(qdcount, 1)",
+        "add_field(question[0].qname, 'test.com')"
+      ]
+    }
+  ],
+  "Race_Condition_Triggers": [
+    {
+      "description": "Query followed immediately by UPDATE for same zone",
+      "vector": [
+        "set_field(opcode, 0)",
+        "set_field(qname, 'test.example.com')",
+        "set_field(sequence_next_opcode, 5)"
+      ]
+    }
+  ],
+  "Packet_Length_Deception": [
+    {
+      "description": "TCP query with length prefix smaller than header (< 12 bytes)",
+      "vector": [
+        "set_field(protocol, 'tcp')",
+        "set_field(tcp_length_prefix, 8)"
+      ]
+    }
+  ],
+  "Wildcard_Edge_Cases": [
+    {
+      "description": "Query with wildcard and compression pointer (*\\xC0\\x0C)",
+      "vector": [
+        "set_field(qname.label[0].length, 3)",
+        "set_field(qname.label[0].data, '*\\xC0\\x0C')"
+      ]
+    }
+  ],
+  "Header_Count_Semantic_Violations": [
+    {
+      "description": "Query with QDCOUNT=0 but ANCOUNT=10 (answers without questions)",
+      "vector": [
+        "set_field(qr, 0)",
+        "set_field(qdcount, 0)",
+        "set_field(ancount, 10)"
+      ]
+    },
+    {
+      "description": "Query with NSCOUNT=100 but QDCOUNT=0 (authority without questions)",
+      "vector": [
+        "set_field(qdcount, 0)",
+        "set_field(nscount, 100)"
+      ]
+    },
+    {
+      "description": "Query with all count fields at maximum except QDCOUNT=0",
+      "vector": [
+        "set_field(qdcount, 0)",
+        "set_field(ancount, 65535)",
+        "set_field(nscount, 65535)",
+        "set_field(arcount, 65535)"
+      ]
+    },
+    {
+      "description": "Query claiming QDCOUNT=10 but packet contains only header",
+      "vector": [
+        "set_field(qdcount, 10)",
+        "set_field(packet_length, 12)"
+      ]
+    }
+  ],
+  "Compression_Pointer_Arithmetic_Edge_Cases": [
+    {
+      "description": "Compression pointer to offset 12 (first byte after header)",
+      "vector": [
+        "set_field(qname.label[0], 0xC00C)"
+      ]
+    },
+    {
+      "description": "Compression pointer pointing to itself (direct self-reference)",
+      "vector": [
+        "set_field(qname.label[0]_at_offset_20, 0xC014)"
+      ]
+    },
+    {
+      "description": "Compression pointer with offset using only upper 6 bits",
+      "vector": [
+        "set_field(qname.label[0], 0xFF00)"
+      ]
+    },
+    {
+      "description": "Series of compression pointers incrementing by 1",
+      "vector": [
+        "set_field(offset_0x0014, 0xC015)",
+        "set_field(offset_0x0016, 0xC017)",
+        "set_field(offset_0x0018, 0xC019)",
+        "set_field(offset_0x001A, 0xC01B)"
+      ]
+    }
+  ],
+  "EDNS_Extended_Label_Type_Confusion": [
+    {
+      "description": "Label with bit pattern 01000001 (binary label type from RFC 2673)",
+      "vector": [
+        "set_field(qname.label[0].length, 0x41)"
+      ]
+    },
+    {
+      "description": "Label with obsolete extended label type followed by compression",
+      "vector": [
+        "set_field(qname.label[0].length, 0x41)",
+        "set_field(qname.label[1], 0xC00C)"
+      ]
+    }
+  ],
+  "Zone_Transfer_Boundary_Violations": [
+    {
+      "description": "AXFR query with RD=1 and multiple QNAME labels",
+      "vector": [
+        "set_field(qtype, 252)",
+        "set_field(rd, 1)",
+        "set_field(qname, 'sub.sub.sub.example.com')"
+      ]
+    },
+    {
+      "description": "AXFR query over UDP with fragmentation hints",
+      "vector": [
+        "set_field(protocol, 'udp')",
+        "set_field(qtype, 252)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].class, 4096)"
+      ]
+    }
+  ],
+  "QTYPE_QCLASS_Boundary_Probes": [
+    {
+      "description": "QTYPE set to undefined value 1000",
+      "vector": [
+        "set_field(qtype, 1000)"
+      ]
+    }
+  ],
+  "Binary_Label_Remnants": [
+    {
+      "description": "Label with 0x41 indicating binary label (RFC 2673 obsolete)",
+      "vector": [
+        "set_field(qname.label[0].length, 0x41)",
+        "set_field(qname.label[0].data, '\\x08' + 'testdata')"
+      ]
+    },
+    {
+      "description": "Label with bit label type (0x42) from obsolete specification",
+      "vector": [
+        "set_field(qname.label[0].length, 0x42)",
+        "set_field(qname.label[0].data, 'bitpattern')"
+      ]
+    }
+  ],
+  "Algorithmic_Complexity_Attacks": [
+    {
+      "description": "Compression chain requiring recursive resolution (stack depth test)",
+      "vector": [
+        "create_compression_chain(depth=255)"
+      ]
+    }
+  ],
+  "Cross_Section_Pointer_Violations": [
+    {
+      "description": "Compression pointer in question section pointing to answer section data",
+      "vector": [
+        "set_field(qdcount, 1)",
+        "set_field(ancount, 1)",
+        "set_field(question[0].qname, 0xC050)",
+        "position_answer_at_offset(80)"
+      ]
+    },
+    {
+      "description": "Multiple sections with circular compression references across boundaries",
+      "vector": [
+        "set_field(ancount, 1)",
+        "set_field(nscount, 1)",
+        "set_field(answer[0].name, 0xC064)",
+        "set_field(authority[0].name_at_offset_100, 0xC032)"
+      ]
+    }
+  ],
+  "Label_Encoding_Type_Mixing": [
+    {
+      "description": "QNAME mixing regular labels with compression pointers in alternating pattern",
+      "vector": [
+        "set_field(qname.label[0].length, 4)",
+        "set_field(qname.label[0].data, 'test')",
+        "set_field(qname.label[1], 0xC00C)",
+        "set_field(qname.label[2].length, 3)",
+        "set_field(qname.label[2].data, 'com')"
+      ]
+    },
+    {
+      "description": "QNAME with compression pointer followed by extended label type",
+      "vector": [
+        "set_field(qname.label[0], 0xC00C)",
+        "set_field(qname.label[1].length, 0x41)"
+      ]
+    }
+  ],
+  "Opcode_Section_Structure_Mismatch": [
+    {
+      "description": "DSO opcode (6) with counts suggesting standard DNS structure",
+      "vector": [
+        "set_field(opcode, 6)",
+        "set_field(qdcount, 1)",
+        "set_field(ancount, 0)",
+        "set_field(nscount, 0)",
+        "set_field(arcount, 1)"
+      ]
+    }
+  ],
+  "TTL_Semantic_Violations": [
+    {
+      "description": "Query with future TTL timestamp (testing time handling)",
+      "vector": [
+        "set_field(arcount, 1)",
+        "set_field(additional[0].ttl, 0xFFFFFFFF)"
+      ]
+    }
+  ],
+  "Name_Server_Delegation_Loops": [
+    {
+      "description": "Query for NS records where delegation points to queried domain",
+      "vector": [
+        "set_field(qname, 'example.com')",
+        "set_field(qtype, 2)",
+        "set_field(expected_ns, 'ns.example.com')"
+      ]
+    }
+  ],
+  "DNSSEC_Validation_Paradoxes": [
+    {
+      "description": "Query requesting DNSKEY with CD=1 (skip checking the key itself)",
+      "vector": [
+        "set_field(qtype, 48)",
+        "set_field(cd, 1)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.do, 1)"
+      ]
+    },
+    {
+      "description": "Query for DS record with AD=1 (claiming authenticated before validation)",
+      "vector": [
+        "set_field(qtype, 43)",
+        "set_field(ad, 1)"
+      ]
+    },
+    {
+      "description": "Query requesting RRSIG with DO=0 (want signatures without DNSSEC)",
+      "vector": [
+        "set_field(qtype, 46)",
+        "set_field(arcount, 0)"
+      ]
+    }
+  ],
+  "Resource_Record_Type_Conflicts": [
+    {
+      "description": "Query for CNAME in answer section but QTYPE is not CNAME",
+      "vector": [
+        "set_field(qtype, 1)",
+        "set_field(qr, 0)",
+        "set_field(ancount, 1)",
+        "set_field(answer[0].type, 5)"
+      ]
+    }
+  ],
+  "Stateful_Protocol_Violations": [
+    {
+      "description": "DSO message without prior session establishment",
+      "vector": [
+        "set_field(opcode, 6)",
+        "set_field(dso_type, 'keepalive')",
+        "set_field(session_established, false)"
+      ]
+    }
+  ],
+  "NSEC_NSEC3_Confusion": [
+    {
+      "description": "Query expecting NSEC response but zone uses NSEC3",
+      "vector": [
+        "set_field(qname, 'nonexistent.nsec3-zone.example')",
+        "set_field(qtype, 47)",
+        "set_field(arcount, 1)",
+        "add_field(additional[0], opt_rr)",
+        "set_field(additional[0].ttl.do, 1)"
+      ]
+    }
+  ],
+  "Query_Minimization_Evasion": [
+    {
+      "description": "Query for NS record with full path (forcing delegation exposure)",
+      "vector": [
+        "set_field(qname, 'sensitive.internal.corp.example.com')",
+        "set_field(qtype, 2)"
+      ]
+    }
+  ],
+  "CAA_Record_Violations": [
+    {
+      "description": "Query for CAA record expecting answer but zone has no CAA",
+      "vector": [
+        "set_field(qname, 'no-caa-record.example.com')",
+        "set_field(qtype, 257)"
+      ]
+    }
+  ],
+  "Poison_Null_Byte_Variants": [
+    {
+      "description": "QNAME with multiple null bytes creating parsing ambiguity",
+      "vector": [
+        "set_field(qname.label[0].length, 20)",
+        "set_field(qname.label[0].data, 'a\\x00b\\x00c\\x00d\\x00.com')"
+      ]
+    }
+  ]
+}

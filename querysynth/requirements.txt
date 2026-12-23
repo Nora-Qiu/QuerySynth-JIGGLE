@@ -1,0 +1,5 @@
+pandas
+tqdm
+dnspython
+scapy
+google-genai

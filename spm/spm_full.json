@@ -1,0 +1,3917 @@
+{
+  "metadata": {
+    "name": "DNS Structured Protocol Model (SPM)",
+    "version": "1.0",
+    "description": "A machine-readable Structured Protocol Model extracted from 299 DNS-related RFC documents.",
+    "rfc_corpus_size": 299,
+    "total_constraint_groups": 134,
+    "total_rules": 203,
+    "id_scheme": {
+      "H.*": "Part1 Header fields",
+      "Q.*": "Part2 Question fields",
+      "RR.COMMON.*": "Part3 Resource Record common header",
+      "RR.<TYPE>.<FIELD>": "Part3 RR-type-specific RDATA fields",
+      "E.HDR.*": "Part4 EDNS0 OPT pseudo-RR fixed header fields",
+      "E.TLV.*": "Part4 EDNS0 option TLV structure",
+      "E.OPT.*": "Part4 defined EDNS0 options",
+      "ENC.*": "Part5 wire-format encoding rules",
+      "constraint_id": "<field_id>.C<n> (1-based)"
+    }
+  },
+  "DNS_Protocol_Fields": {
+    "Part1_Header": [
+      {
+        "field_id": "H.ID",
+        "field_name": "ID (Transaction ID)",
+        "defined_in_rfc": "RFC 1035, RFC 5936",
+        "length": "16 bits (2 octets)",
+        "data_type": "unsigned integer",
+        "constraints_and_rules": [
+          {
+            "constraint_id": "H.ID.C1",
+            "rule": "Assigned by the program that generates the query.",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 5936"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.ID.C2",
+            "rule": "This identifier is copied to the corresponding response so that the requester can match queries with replies.",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 5936"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.ID.C3",
+            "rule": "A resolver implementation MUST match a response to the query ID of the outstanding query before accepting the response; this matching is one defense against forged DNS answers.",
+            "source_rfc": [
+              "RFC 5452"
+            ],
+            "related_rfc": [
+              "RFC 1035",
+              "RFC 5936"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.ID.C4",
+            "rule": "In an AXFR response message, this field MUST be set in every response to the value of the AXFR query ID.",
+            "source_rfc": [
+              "RFC 5936"
+            ],
+            "related_rfc": [
+              "RFC 1035"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "field_id": "H.QR",
+        "field_name": "QR (Query/Response Flag)",
+        "defined_in_rfc": "RFC 1035",
+        "length": "1 bit",
+        "data_type": "bitfield",
+        "constraints_and_rules": [
+          {
+            "constraint_id": "H.QR.C1",
+            "rule": "MUST be set to 0 for a query.",
+            "source_rfc": [
+              "RFC 1035"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.QR.C2",
+            "rule": "MUST be set to 1 for a response.",
+            "source_rfc": [
+              "RFC 1035"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "field_id": "H.OPCODE",
+        "field_name": "Opcode",
+        "defined_in_rfc": "RFC 1035, RFC 1996, RFC 2136, RFC 5395, RFC 8490",
+        "length": "4 bits",
+        "data_type": "enumeration",
+        "constraints_and_rules": [
+          {
+            "constraint_id": "H.OPCODE.C1",
+            "rule": "0: Standard query (QUERY).",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 6895"
+            ],
+            "related_rfc": [
+              "RFC 5395",
+              "RFC 6195"
+            ],
+            "supersedes": [
+              {
+                "rfc": "RFC 5395",
+                "superseded_by": "RFC 6895"
+              },
+              {
+                "rfc": "RFC 6195",
+                "superseded_by": "RFC 6895"
+              }
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.OPCODE.C2",
+            "rule": "1: Inverse query (IQUERY), Obsolete.",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 6895"
+            ],
+            "related_rfc": [
+              "RFC 5395",
+              "RFC 6195"
+            ],
+            "supersedes": [
+              {
+                "rfc": "RFC 5395",
+                "superseded_by": "RFC 6895"
+              },
+              {
+                "rfc": "RFC 6195",
+                "superseded_by": "RFC 6895"
+              }
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.OPCODE.C3",
+            "rule": "2: Server status request (STATUS).",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 6895"
+            ],
+            "related_rfc": [
+              "RFC 5395",
+              "RFC 6195"
+            ],
+            "supersedes": [
+              {
+                "rfc": "RFC 5395",
+                "superseded_by": "RFC 6895"
+              },
+              {
+                "rfc": "RFC 6195",
+                "superseded_by": "RFC 6895"
+              }
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.OPCODE.C4",
+            "rule": "3: Unassigned.",
+            "source_rfc": [
+              "RFC 6895"
+            ],
+            "related_rfc": [
+              "RFC 5395",
+              "RFC 6195"
+            ],
+            "supersedes": [
+              {
+                "rfc": "RFC 5395",
+                "superseded_by": "RFC 6895"
+              },
+              {
+                "rfc": "RFC 6195",
+                "superseded_by": "RFC 6895"
+              }
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.OPCODE.C5",
+            "rule": "4: Notify (NOTIFY).",
+            "source_rfc": [
+              "RFC 1996"
+            ],
+            "related_rfc": [
+              "RFC 5395",
+              "RFC 6195"
+            ],
+            "supersedes": [
+              {
+                "rfc": "RFC 5395",
+                "superseded_by": "RFC 6895"
+              },
+              {
+                "rfc": "RFC 6195",
+                "superseded_by": "RFC 6895"
+              }
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.OPCODE.C6",
+            "rule": "5: Update (UPDATE), used for dynamic update. UPDATE messages only use the QR flag bit.",
+            "source_rfc": [
+              "RFC 2136"
+            ],
+            "related_rfc": [
+              "RFC 5395",
+              "RFC 6195"
+            ],
+            "supersedes": [
+              {
+                "rfc": "RFC 5395",
+                "superseded_by": "RFC 6895"
+              },
+              {
+                "rfc": "RFC 6195",
+                "superseded_by": "RFC 6895"
+              }
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.OPCODE.C7",
+            "rule": "6: DNS Stateful Operations (DSO). The DSO opcode requires all four count fields (QDCOUNT, ANCOUNT, NSCOUNT, ARCOUNT) to be zero.",
+            "source_rfc": [
+              "RFC 8490"
+            ],
+            "related_rfc": [
+              "RFC 5395",
+              "RFC 6195"
+            ],
+            "supersedes": [
+              {
+                "rfc": "RFC 5395",
+                "superseded_by": "RFC 6895"
+              },
+              {
+                "rfc": "RFC 6195",
+                "superseded_by": "RFC 6895"
+              }
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.OPCODE.C8",
+            "rule": "Allocation of new Opcodes requires IETF Standards Action.",
+            "source_rfc": [
+              "RFC 6895"
+            ],
+            "related_rfc": [
+              "RFC 5395",
+              "RFC 6195"
+            ],
+            "supersedes": [
+              {
+                "rfc": "RFC 5395",
+                "superseded_by": "RFC 6895"
+              },
+              {
+                "rfc": "RFC 6195",
+                "superseded_by": "RFC 6895"
+              }
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "field_id": "H.AA",
+        "field_name": "AA (Authoritative Answer Flag)",
+        "defined_in_rfc": "RFC 1035",
+        "length": "1 bit",
+        "data_type": "bitfield",
+        "constraints_and_rules": [
+          {
+            "constraint_id": "H.AA.C1",
+            "rule": "This bit is only meaningful in responses.",
+            "source_rfc": [
+              "RFC 1035"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.AA.C2",
+            "rule": "Specifies that the responding name server is an authority for the domain name (QNAME) in the question section.",
+            "source_rfc": [
+              "RFC 1035"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.AA.C3",
+            "rule": "When CNAME/DNAME redirection is involved, the setting of the AA bit depends on the authoritative status.",
+            "source_rfc": [
+              "RFC 1035"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "field_id": "H.TC",
+        "field_name": "TC (TrunCation Flag)",
+        "defined_in_rfc": "RFC 1035",
+        "length": "1 bit",
+        "data_type": "bitfield",
+        "constraints_and_rules": [
+          {
+            "constraint_id": "H.TC.C1",
+            "rule": "Specifies that this message was truncated due to length greater than that permitted on the transmission channel.",
+            "source_rfc": [
+              "RFC 1035"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.TC.C2",
+            "rule": "When required DNSSEC authentication RRs cannot fit in a response, a security-aware name server MUST set the TC bit.",
+            "source_rfc": [
+              "RFC 4035"
+            ],
+            "related_rfc": [
+              "RFC 1035"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "field_id": "H.RD",
+        "field_name": "RD (Recursion Desired Flag)",
+        "defined_in_rfc": "RFC 1035",
+        "length": "1 bit",
+        "data_type": "bitfield",
+        "constraints_and_rules": [
+          {
+            "constraint_id": "H.RD.C1",
+            "rule": "May be set in a query and is copied into the response.",
+            "source_rfc": [
+              "RFC 1035"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.RD.C2",
+            "rule": "If RD is set, it directs the name server to pursue the query recursively.",
+            "source_rfc": [
+              "RFC 1035"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.RD.C3",
+            "rule": "The RD bit is copied from a query into the corresponding response; CD-bit copying is a separate DNSSEC behavior modeled under H.CD.C2.",
+            "source_rfc": [
+              "RFC 1035"
+            ],
+            "related_rfc": [
+              "RFC 4035"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "field_id": "H.RA",
+        "field_name": "RA (Recursion Available Flag)",
+        "defined_in_rfc": "RFC 1035",
+        "length": "1 bit",
+        "data_type": "bitfield",
+        "constraints_and_rules": [
+          {
+            "constraint_id": "H.RA.C1",
+            "rule": "Set or cleared in a response, denoting whether recursive query support is available in the name server.",
+            "source_rfc": [
+              "RFC 1035"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.RA.C2",
+            "rule": "The RA flag indicates availability, not usage.",
+            "source_rfc": [
+              "RFC 1035"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.RA.C3",
+            "rule": "In Multicast DNS (mDNS) query and response messages, the RA bit MUST be zero on transmission and MUST be ignored on reception.",
+            "source_rfc": [
+              "RFC 6762"
+            ],
+            "related_rfc": [
+              "RFC 1035"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "field_id": "H.Z",
+        "field_name": "Z (Reserved Bits)",
+        "defined_in_rfc": "RFC 1035, RFC 2535, RFC 5395",
+        "length": "1 bit (the remaining bit of the original 3-bit field)",
+        "data_type": "bitfield",
+        "constraints_and_rules": [
+          {
+            "constraint_id": "H.Z.C1",
+            "rule": "Original RFC 1035 definition: Reserved for future use, MUST be zero in all queries and responses.",
+            "source_rfc": [
+              "RFC 1035"
+            ],
+            "related_rfc": [
+              "RFC 4035",
+              "RFC 6895"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.Z.C2",
+            "rule": "DNSSEC allocated two bits of the original Z field to the AD and CD bits; current AD/CD semantics are restated in RFC 4035.",
+            "source_rfc": [
+              "RFC 4035"
+            ],
+            "related_rfc": [
+              "RFC 2535"
+            ],
+            "supersedes": [
+              {
+                "rfc": "RFC 2535",
+                "superseded_by": "RFC 4035"
+              }
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.Z.C3",
+            "rule": "Assigning a new meaning to the Z bit requires IETF Standards Action.",
+            "source_rfc": [
+              "RFC 6895"
+            ],
+            "related_rfc": [
+              "RFC 5395"
+            ],
+            "supersedes": [
+              {
+                "rfc": "RFC 5395",
+                "superseded_by": "RFC 6895"
+              }
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.Z.C4",
+            "rule": "Existing DNS implementations typically ignore this bit.",
+            "source_rfc": [
+              "RFC 6895"
+            ],
+            "related_rfc": [
+              "RFC 5395"
+            ],
+            "supersedes": [
+              {
+                "rfc": "RFC 5395",
+                "superseded_by": "RFC 6895"
+              }
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "field_id": "H.AD",
+        "field_name": "AD (Authentic Data Flag)",
+        "defined_in_rfc": "RFC 2535, RFC 3655",
+        "length": "1 bit",
+        "data_type": "bitfield",
+        "constraints_and_rules": [
+          {
+            "constraint_id": "H.AD.C1",
+            "rule": "Allocated from the original Z bits. In legacy servers and resolvers, this bit is zero.",
+            "source_rfc": [
+              "RFC 2535",
+              "RFC 3655"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.AD.C2",
+            "rule": "In a response, the AD bit indicates that all data in the Answer and Authority sections has been authenticated (validated) by the server.",
+            "source_rfc": [
+              "RFC 2535",
+              "RFC 3655"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.AD.C3",
+            "rule": "The semantics of this bit were redefined in RFC 3655.",
+            "source_rfc": [
+              "RFC 2535",
+              "RFC 3655"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "field_id": "H.CD",
+        "field_name": "CD (Checking Disabled Flag)",
+        "defined_in_rfc": "RFC 2535, RFC 4035",
+        "length": "1 bit",
+        "data_type": "bitfield",
+        "constraints_and_rules": [
+          {
+            "constraint_id": "H.CD.C1",
+            "rule": "Allocated from the original Z bits.",
+            "source_rfc": [
+              "RFC 2535",
+              "RFC 4035"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.CD.C2",
+            "rule": "The CD bit indicates that checking is disabled. For a security-aware recursive name server, the name server side MUST copy the CD bit from a query to the corresponding response.",
+            "source_rfc": [
+              "RFC 4035"
+            ],
+            "related_rfc": [
+              "RFC 2535"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.CD.C3",
+            "rule": "If the CD bit is set, a recursive name server SHOULD return the requested data even when the local authentication policy would otherwise reject those records.",
+            "source_rfc": [
+              "RFC 2535",
+              "RFC 4035"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "field_id": "H.RCODE",
+        "field_name": "RCODE (Response Code)",
+        "defined_in_rfc": "RFC 1035, RFC 6891, RFC 6895, RFC 8914",
+        "length": "4 bits (base), extended to 12 bits via EDNS",
+        "data_type": "enumeration (unsigned integer)",
+        "constraints_and_rules": [
+          {
+            "constraint_id": "H.RCODE.C1",
+            "rule": "Set in the response.",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 6891",
+              "RFC 6895",
+              "RFC 8914"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.RCODE.C2",
+            "rule": "0: No Error (NOERROR).",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 6891",
+              "RFC 6895",
+              "RFC 8914"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.RCODE.C3",
+            "rule": "1: Format Error (FORMERR).",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 6891",
+              "RFC 6895",
+              "RFC 8914"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.RCODE.C4",
+            "rule": "2: Server Failure (SERVFAIL).",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 6891",
+              "RFC 6895",
+              "RFC 8914"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.RCODE.C5",
+            "rule": "3: Name Error (NXDOMAIN), indicating that the relevant domain name does not exist.",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 6891",
+              "RFC 6895",
+              "RFC 8914",
+              "RFC 2308"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.RCODE.C6",
+            "rule": "4: Not Implemented (NOTIMP).",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 6891",
+              "RFC 6895",
+              "RFC 8914"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.RCODE.C7",
+            "rule": "5: Refused (REFUSED).",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 6891",
+              "RFC 6895",
+              "RFC 8914"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.RCODE.C8",
+            "rule": "The EDNS OPT RR (RFC 6891) extends RCODE to 12 bits (the upper 8 bits of the OPT TTL field carry the extended RCODE).",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 6891",
+              "RFC 6895",
+              "RFC 8914"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.RCODE.C9",
+            "rule": "TSIG and TKEY RRs carry 16-bit Error fields for extended RCODE/error values; these are separate from the 4-bit DNS header RCODE and the EDNS extended RCODE mechanism.",
+            "source_rfc": [
+              "RFC 8945",
+              "RFC 2930",
+              "RFC 6895"
+            ],
+            "related_rfc": [
+              "RFC 8914"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "field_id": "H.QDCOUNT",
+        "field_name": "QDCOUNT (Question Count)",
+        "defined_in_rfc": "RFC 1035, RFC 2136, RFC 9619",
+        "length": "16 bits (2 octets)",
+        "data_type": "unsigned integer",
+        "constraints_and_rules": [
+          {
+            "constraint_id": "H.QDCOUNT.C1",
+            "rule": "Number of entries in the Question section.",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 2136",
+              "RFC 9619"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.QDCOUNT.C2",
+            "rule": "For QUERY (Opcode=0) messages, QDCOUNT (typically 1) MUST NOT be greater than 1.",
+            "source_rfc": [
+              "RFC 9619"
+            ],
+            "related_rfc": [
+              "RFC 1035"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.QDCOUNT.C3",
+            "rule": "In UPDATE (Opcode=5) messages, this field is renamed ZOCOUNT and MUST be 1.",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 2136",
+              "RFC 9619"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "field_id": "H.ANCOUNT",
+        "field_name": "ANCOUNT (Answer Count)",
+        "defined_in_rfc": "RFC 1035, RFC 2136",
+        "length": "16 bits (2 octets)",
+        "data_type": "unsigned integer",
+        "constraints_and_rules": [
+          {
+            "constraint_id": "H.ANCOUNT.C1",
+            "rule": "Number of resource records in the Answer section.",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 2136"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.ANCOUNT.C2",
+            "rule": "In UPDATE (Opcode=5) messages, this field is renamed PRCOUNT (Prerequisite section).",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 2136"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "field_id": "H.NSCOUNT",
+        "field_name": "NSCOUNT (Authority Count)",
+        "defined_in_rfc": "RFC 1035, RFC 2136",
+        "length": "16 bits (2 octets)",
+        "data_type": "unsigned integer",
+        "constraints_and_rules": [
+          {
+            "constraint_id": "H.NSCOUNT.C1",
+            "rule": "Number of name server resource records in the Authority Records section.",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 2136"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.NSCOUNT.C2",
+            "rule": "In UPDATE (Opcode=5) messages, this field is renamed UPCOUNT (Update section).",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 2136"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "field_id": "H.ARCOUNT",
+        "field_name": "ARCOUNT (Additional Count)",
+        "defined_in_rfc": "RFC 1035, RFC 2136",
+        "length": "16 bits (2 octets)",
+        "data_type": "unsigned integer",
+        "constraints_and_rules": [
+          {
+            "constraint_id": "H.ARCOUNT.C1",
+            "rule": "Number of resource records in the Additional Records section.",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 2136"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.ARCOUNT.C2",
+            "rule": "In UPDATE (Opcode=5) messages, the RFC 1035 ARCOUNT header slot is named ADCOUNT and specifies the number of RRs in the Additional Data Section.",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 2136"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "H.ARCOUNT.C3",
+            "rule": "When present, an EDNS OPT RR is placed in the Additional section; when present, a TSIG RR is appended to the Additional section and MUST be the last record in that section.",
+            "source_rfc": [
+              "RFC 6891",
+              "RFC 8945"
+            ],
+            "related_rfc": [
+              "RFC 1035",
+              "RFC 2136",
+              "RFC 2845"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          }
+        ]
+      }
+    ],
+    "Part2_Question": [
+      {
+        "field_id": "Q.QNAME",
+        "field_name": "QNAME (Query Name)",
+        "defined_in_rfc": "RFC 1035, RFC 1034",
+        "length": "Variable (max DNS name length is 255 octets)",
+        "data_type": "Domain Name (sequence of labels)",
+        "constraints_and_rules": [
+          {
+            "constraint_id": "Q.QNAME.C1",
+            "rule": "Represents the domain name being queried.",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 1034"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "Q.QNAME.C2",
+            "rule": "A domain name is represented as a sequence of labels, where each label is preceded by a length octet.",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 1034"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "Q.QNAME.C3",
+            "rule": "A domain name terminates with the zero-length octet (the root label).",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 1034"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "Q.QNAME.C4",
+            "rule": "In DNS wire format, the total length of a domain name MUST NOT exceed 255 octets.",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 1034"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "Q.QNAME.C5",
+            "rule": "No padding octets are used.",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 1034"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "field_id": "Q.QTYPE",
+        "field_name": "QTYPE (Query Type)",
+        "defined_in_rfc": "RFC 1035, RFC 8482",
+        "length": "2 octets (16 bits)",
+        "data_type": "code (unsigned integer)",
+        "constraints_and_rules": [
+          {
+            "constraint_id": "Q.QTYPE.C1",
+            "rule": "Specifies the type of resource records being requested; it is a superset of TYPE values.",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 6895"
+            ],
+            "related_rfc": [
+              "RFC 8482"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "Q.QTYPE.C2",
+            "rule": "QTYPE values include all defined TYPE values.",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 6895"
+            ],
+            "related_rfc": [
+              "RFC 8482"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "Q.QTYPE.C3",
+            "rule": "Special QTYPE values: IXFR (251, incremental zone transfer request), AXFR (252, full zone transfer request), MAILB (253, mailbox-related records), MAILA (254, mail agent, obsolete), and * (255, all records).",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 1995",
+              "RFC 6895"
+            ],
+            "related_rfc": [
+              "RFC 8482"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "Q.QTYPE.C4",
+            "rule": "For QTYPE=ANY, a responder MAY return a minimal-sized response, such as a subset of RRsets or a synthesized HINFO response, instead of returning all RRsets.",
+            "source_rfc": [
+              "RFC 8482"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "field_id": "Q.QCLASS",
+        "field_name": "QCLASS (Query Class)",
+        "defined_in_rfc": "RFC 1035, RFC 5395",
+        "length": "2 octets (16 bits)",
+        "data_type": "code (unsigned integer)",
+        "constraints_and_rules": [
+          {
+            "constraint_id": "Q.QCLASS.C1",
+            "rule": "Specifies the class of the query; it is a superset of CLASS values.",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 6895"
+            ],
+            "related_rfc": [
+              "RFC 5395"
+            ],
+            "supersedes": [
+              {
+                "rfc": "RFC 5395",
+                "superseded_by": "RFC 6895"
+              }
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "Q.QCLASS.C2",
+            "rule": "Common values include IN (1, Internet).",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 6895"
+            ],
+            "related_rfc": [
+              "RFC 5395"
+            ],
+            "supersedes": [
+              {
+                "rfc": "RFC 5395",
+                "superseded_by": "RFC 6895"
+              }
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "Q.QCLASS.C3",
+            "rule": "Special QCLASS values include: * (255, ANY class).",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 6895"
+            ],
+            "related_rfc": [
+              "RFC 5395"
+            ],
+            "supersedes": [
+              {
+                "rfc": "RFC 5395",
+                "superseded_by": "RFC 6895"
+              }
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "Q.QCLASS.C4",
+            "rule": "A response to QCLASS=* should never be authoritative unless the server can guarantee that the response covers all classes.",
+            "source_rfc": [
+              "RFC 1035"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "Q.QCLASS.C5",
+            "rule": "QCLASS=NONE (254) is used in DNS Update.",
+            "source_rfc": [
+              "RFC 2136"
+            ],
+            "related_rfc": [
+              "RFC 6895"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          }
+        ]
+      }
+    ],
+    "Part3_Resource_Record": {
+      "Common_Structure": [
+        {
+          "field_id": "RR.COMMON.NAME",
+          "field_name": "NAME (Owner Name)",
+          "defined_in_rfc": "RFC 1035, RFC 1034",
+          "length": "Variable (255-octet conceptual maximum)",
+          "data_type": "Domain Name",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "RR.COMMON.NAME.C1",
+              "rule": "The domain name to which this resource record pertains.",
+              "source_rfc": [
+                "RFC 1035",
+                "RFC 1034"
+              ],
+              "source_scope": "field_level",
+              "status": "active"
+            },
+            {
+              "constraint_id": "RR.COMMON.NAME.C2",
+              "rule": "Encoded as a sequence of labels terminated by the zero-length root label.",
+              "source_rfc": [
+                "RFC 1035",
+                "RFC 1034"
+              ],
+              "source_scope": "field_level",
+              "status": "active"
+            },
+            {
+              "constraint_id": "RR.COMMON.NAME.C3",
+              "rule": "Name compression rule: the NAME field MAY use a compression pointer.",
+              "source_rfc": [
+                "RFC 1035"
+              ],
+              "related_rfc": [
+                "RFC 1034"
+              ],
+              "source_scope": "rule_specific",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "RR.COMMON.TYPE",
+          "field_name": "TYPE",
+          "defined_in_rfc": "RFC 1035, RFC 5395",
+          "length": "2 octets (16 bits)",
+          "data_type": "unsigned integer",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "RR.COMMON.TYPE.C1",
+              "rule": "Contains the RR type code.",
+              "source_rfc": [
+                "RFC 1035",
+                "RFC 6895"
+              ],
+              "related_rfc": [
+                "RFC 5395"
+              ],
+              "supersedes": [
+                {
+                  "rfc": "RFC 5395",
+                  "superseded_by": "RFC 6895"
+                }
+              ],
+              "source_scope": "rule_specific",
+              "status": "active"
+            },
+            {
+              "constraint_id": "RR.COMMON.TYPE.C2",
+              "rule": "Specifies the meaning of the data in the RDATA field.",
+              "source_rfc": [
+                "RFC 1035",
+                "RFC 6895"
+              ],
+              "related_rfc": [
+                "RFC 5395"
+              ],
+              "supersedes": [
+                {
+                  "rfc": "RFC 5395",
+                  "superseded_by": "RFC 6895"
+                }
+              ],
+              "source_scope": "rule_specific",
+              "status": "active"
+            },
+            {
+              "constraint_id": "RR.COMMON.TYPE.C3",
+              "rule": "RRTYPE 0 is reserved as a special indicator for SIG(0) and other circumstances, and MUST NOT be assigned for ordinary RRs.",
+              "source_rfc": [
+                "RFC 6895"
+              ],
+              "related_rfc": [
+                "RFC 2931",
+                "RFC 4034",
+                "RFC 5395"
+              ],
+              "supersedes": [
+                {
+                  "rfc": "RFC 5395",
+                  "superseded_by": "RFC 6895"
+                }
+              ],
+              "source_scope": "rule_specific",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "RR.COMMON.CLASS",
+          "field_name": "CLASS",
+          "defined_in_rfc": "RFC 1035, RFC 5395",
+          "length": "2 octets (16 bits)",
+          "data_type": "unsigned integer",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "RR.COMMON.CLASS.C1",
+              "rule": "Specifies the class of the data in the RDATA field.",
+              "source_rfc": [
+                "RFC 1035",
+                "RFC 6895"
+              ],
+              "related_rfc": [
+                "RFC 5395"
+              ],
+              "supersedes": [
+                {
+                  "rfc": "RFC 5395",
+                  "superseded_by": "RFC 6895"
+                }
+              ],
+              "source_scope": "rule_specific",
+              "status": "active"
+            },
+            {
+              "constraint_id": "RR.COMMON.CLASS.C2",
+              "rule": "Common CLASS values include IN (Internet: 1), CH (CHAOS: 3), HS (Hesiod: 4).",
+              "source_rfc": [
+                "RFC 1035",
+                "RFC 6895"
+              ],
+              "related_rfc": [
+                "RFC 5395"
+              ],
+              "supersedes": [
+                {
+                  "rfc": "RFC 5395",
+                  "superseded_by": "RFC 6895"
+                }
+              ],
+              "source_scope": "rule_specific",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "RR.COMMON.TTL",
+          "field_name": "TTL (Time To Live)",
+          "defined_in_rfc": "RFC 1035, RFC 2181, RFC 2308",
+          "length": "4 octets (32 bits)",
+          "data_type": "unsigned integer (seconds)",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "RR.COMMON.TTL.C1",
+              "rule": "The time interval that the resource record may be cached.",
+              "source_rfc": [
+                "RFC 1035",
+                "RFC 2181"
+              ],
+              "related_rfc": [
+                "RFC 2308"
+              ],
+              "source_scope": "rule_specific",
+              "status": "active"
+            },
+            {
+              "constraint_id": "RR.COMMON.TTL.C2",
+              "rule": "A zero value indicates that the RR can only be used for the transaction in progress and SHOULD NOT be cached.",
+              "source_rfc": [
+                "RFC 1035",
+                "RFC 2181"
+              ],
+              "related_rfc": [
+                "RFC 2308"
+              ],
+              "source_scope": "rule_specific",
+              "status": "active"
+            },
+            {
+              "constraint_id": "RR.COMMON.TTL.C3",
+              "rule": "Deprecated RFC 1035 behavior: SOA MINIMUM was originally described as a lower bound on RR TTLs in a zone, but RFC 2308 deprecates this use and current DNS does not model SOA MINIMUM as a positive-cache TTL floor.",
+              "source_rfc": [
+                "RFC 1035",
+                "RFC 2308"
+              ],
+              "supersedes": [
+                {
+                  "rfc": "RFC 1035",
+                  "old_rule": "SOA MINIMUM as lower bound on RR TTLs in a zone.",
+                  "superseded_by": "RFC 2308",
+                  "note": "RFC 2308 says this original meaning is deprecated."
+                }
+              ],
+              "source_scope": "rule_specific",
+              "status": "deprecated",
+              "active": false
+            },
+            {
+              "constraint_id": "RR.COMMON.TTL.C4",
+              "rule": "The MINIMUM field is now used only for negative-response TTLs.",
+              "source_rfc": [
+                "RFC 2308"
+              ],
+              "related_rfc": [
+                "RFC 1035"
+              ],
+              "source_scope": "rule_specific",
+              "status": "active"
+            },
+            {
+              "constraint_id": "RR.COMMON.TTL.C5",
+              "rule": "All RRs in an RRset MUST have the same TTL.",
+              "source_rfc": [
+                "RFC 2181"
+              ],
+              "related_rfc": [
+                "RFC 1035"
+              ],
+              "source_scope": "rule_specific",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "RR.COMMON.RDLENGTH",
+          "field_name": "RDLENGTH (Resource Data Length)",
+          "defined_in_rfc": "RFC 1035, RFC 9267",
+          "length": "2 octets (16 bits)",
+          "data_type": "unsigned integer",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "RR.COMMON.RDLENGTH.C1",
+              "rule": "Specifies the length of the RDATA field, in octets.",
+              "source_rfc": [
+                "RFC 1035",
+                "RFC 9267"
+              ],
+              "source_scope": "field_level",
+              "status": "active"
+            },
+            {
+              "constraint_id": "RR.COMMON.RDLENGTH.C2",
+              "rule": "The value of RDLENGTH MUST reflect the number of bytes actually present in the RDATA field.",
+              "source_rfc": [
+                "RFC 1035",
+                "RFC 9267"
+              ],
+              "source_scope": "field_level",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "RR.COMMON.RDATA",
+          "field_name": "RDATA (Resource Data)",
+          "defined_in_rfc": "RFC 1035",
+          "length": "Variable (depends on RDLENGTH)",
+          "data_type": "octet stream",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "RR.COMMON.RDATA.C1",
+              "rule": "A variable-length octet string describing the resource.",
+              "source_rfc": [
+                "RFC 1035"
+              ],
+              "source_scope": "field_level",
+              "status": "active"
+            },
+            {
+              "constraint_id": "RR.COMMON.RDATA.C2",
+              "rule": "The format of the information varies according to the TYPE and CLASS of the resource record.",
+              "source_rfc": [
+                "RFC 1035"
+              ],
+              "source_scope": "field_level",
+              "status": "active"
+            }
+          ]
+        }
+      ],
+      "RR_Types": {
+        "A": {
+          "defined_in_rfc": "RFC 1035, RFC 1034",
+          "type_code": 1,
+          "rdata_structure": [
+            {
+              "field_id": "RR.A.ADDRESS",
+              "field_name": "ADDRESS",
+              "length": "32 bits (4 octets)",
+              "data_type": "Internet address",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.A.ADDRESS.C1",
+                  "rule": "A 32-bit Internet address (IPv4).",
+                  "source_rfc": [
+                    "RFC 1035",
+                    "RFC 1034"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "NS": {
+          "defined_in_rfc": "RFC 1035",
+          "type_code": 2,
+          "rdata_structure": [
+            {
+              "field_id": "RR.NS.NSDNAME",
+              "field_name": "NSDNAME",
+              "length": "Variable",
+              "data_type": "Domain Name",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.NS.NSDNAME.C1",
+                  "rule": "Specifies a domain name for a host that should be authoritative for the specified class and domain. Because the NS RDATA format is known, this domain name may be compressed. The NS target name MUST NOT be an alias and must have one or more address records.",
+                  "source_rfc": [
+                    "RFC 1035",
+                    "RFC 2181"
+                  ],
+                  "related_rfc": [
+                    "RFC 3597"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "CNAME": {
+          "defined_in_rfc": "RFC 1035",
+          "type_code": 5,
+          "rdata_structure": [
+            {
+              "field_id": "RR.CNAME.CNAME",
+              "field_name": "CNAME",
+              "length": "Variable",
+              "data_type": "Domain Name",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.CNAME.CNAME.C1",
+                  "rule": "The canonical name for the alias. Because the CNAME RDATA format is known, this domain name may be compressed. A CNAME owner name MUST NOT coexist with other data at the same owner name, except for records explicitly permitted by cited DNSSEC specifications, such as the corresponding RRSIG/NSEC records in signed zones.",
+                  "source_rfc": [
+                    "RFC 1035",
+                    "RFC 1034",
+                    "RFC 2181",
+                    "RFC 4034"
+                  ],
+                  "related_rfc": [
+                    "RFC 5155"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "SOA": {
+          "defined_in_rfc": "RFC 1035",
+          "type_code": 6,
+          "rdata_structure": [
+            {
+              "field_id": "RR.SOA.MNAME",
+              "field_name": "MNAME",
+              "length": "Variable",
+              "data_type": "Domain Name",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.SOA.MNAME.C1",
+                  "rule": "The domain name of the primary name server for the zone.",
+                  "source_rfc": [
+                    "RFC 1035"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.SOA.RNAME",
+              "field_name": "RNAME",
+              "length": "Variable",
+              "data_type": "Domain Name",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.SOA.RNAME.C1",
+                  "rule": "The mailbox of the responsible person, expressed as a dot-separated domain name (rather than using @).",
+                  "source_rfc": [
+                    "RFC 1035"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.SOA.SERIAL",
+              "field_name": "SERIAL",
+              "length": "32 bits (4 octets)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.SOA.SERIAL.C1",
+                  "rule": "The 32-bit serial number of the zone, compared and incremented using DNS serial number arithmetic.",
+                  "source_rfc": [
+                    "RFC 1035",
+                    "RFC 1982"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.SOA.REFRESH",
+              "field_name": "REFRESH",
+              "length": "32 bits (4 octets)",
+              "data_type": "unsigned integer (seconds)",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.SOA.REFRESH.C1",
+                  "rule": "The interval at which secondary servers check for updates.",
+                  "source_rfc": [
+                    "RFC 1035"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.SOA.RETRY",
+              "field_name": "RETRY",
+              "length": "32 bits (4 octets)",
+              "data_type": "unsigned integer (seconds)",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.SOA.RETRY.C1",
+                  "rule": "The interval after a failed refresh at which secondary servers should retry.",
+                  "source_rfc": [
+                    "RFC 1035"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.SOA.EXPIRE",
+              "field_name": "EXPIRE",
+              "length": "32 bits (4 octets)",
+              "data_type": "unsigned integer (seconds)",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.SOA.EXPIRE.C1",
+                  "rule": "The expiration time after which a secondary server stops using zone data.",
+                  "source_rfc": [
+                    "RFC 1035"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.SOA.MINIMUM",
+              "field_name": "MINIMUM (TTL)",
+              "length": "32 bits (4 octets)",
+              "data_type": "unsigned integer (seconds)",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.SOA.MINIMUM.C1",
+                  "rule": "Per RFC 2308, the SOA MINIMUM field contributes to the TTL used for negative responses: the TTL carried by the SOA in a negative answer is the minimum of the SOA RR TTL and SOA.MINIMUM. The earlier RFC 1035 interpretation as a lower bound on RR TTLs is deprecated.",
+                  "source_rfc": [
+                    "RFC 2308"
+                  ],
+                  "related_rfc": [
+                    "RFC 1035"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 1035",
+                      "old_rule": "SOA MINIMUM as a lower bound on RR TTLs in a zone.",
+                      "superseded_by": "RFC 2308",
+                      "note": "RFC 2308 deprecates the TTL-floor meaning and defines the remaining current meaning as negative-response TTL."
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "PTR": {
+          "defined_in_rfc": "RFC 1035",
+          "type_code": 12,
+          "rdata_structure": [
+            {
+              "field_id": "RR.PTR.PTRDNAME",
+              "field_name": "PTRDNAME",
+              "length": "Variable",
+              "data_type": "Domain Name",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.PTR.PTRDNAME.C1",
+                  "rule": "The domain name being pointed to. Because the PTR RDATA format is known, this domain name may be compressed. The final PTR value MUST NOT be an alias and no DNAME redirection may be present during lookup of the final target.",
+                  "source_rfc": [
+                    "RFC 1035",
+                    "RFC 2181"
+                  ],
+                  "related_rfc": [
+                    "RFC 6672",
+                    "RFC 3597"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "HINFO": {
+          "defined_in_rfc": "RFC 1035",
+          "type_code": 13,
+          "rdata_structure": [
+            {
+              "field_id": "RR.HINFO.CPU",
+              "field_name": "CPU",
+              "length": "Variable length string",
+              "data_type": "Character String",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.HINFO.CPU.C1",
+                  "rule": "A string describing the host CPU. In DNS wire format, stored as a length octet followed by the data.",
+                  "source_rfc": [
+                    "RFC 1035"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.HINFO.OS",
+              "field_name": "OS",
+              "length": "Variable length string",
+              "data_type": "Character String",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.HINFO.OS.C1",
+                  "rule": "A string describing the host operating system/software. In DNS wire format, stored as a length octet followed by the data.",
+                  "source_rfc": [
+                    "RFC 1035"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "MX": {
+          "defined_in_rfc": "RFC 1035",
+          "type_code": 15,
+          "rdata_structure": [
+            {
+              "field_id": "RR.MX.PREFERENCE",
+              "field_name": "PREFERENCE",
+              "length": "16 bits (2 octets)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.MX.PREFERENCE.C1",
+                  "rule": "Mail exchange preference; lower values are preferred.",
+                  "source_rfc": [
+                    "RFC 1035"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.MX.EXCHANGE",
+              "field_name": "EXCHANGE",
+              "length": "Variable",
+              "data_type": "Domain Name",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.MX.EXCHANGE.C1",
+                  "rule": "Specifies the host name willing to act as a mail exchanger. The MX exchange name MUST NOT be an alias and must have one or more address records; no CNAME or DNAME redirection should be present when resolving its address records.",
+                  "source_rfc": [
+                    "RFC 1035",
+                    "RFC 2181"
+                  ],
+                  "related_rfc": [
+                    "RFC 6672"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "TXT": {
+          "defined_in_rfc": "RFC 1035, RFC 6763, RFC 1464",
+          "type_code": 16,
+          "rdata_structure": [
+            {
+              "field_id": "RR.TXT.TXT_DATA",
+              "field_name": "TXT-DATA",
+              "length": "Variable length string(s)",
+              "data_type": "Character Strings (octet stream)",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.TXT.TXT_DATA.C1",
+                  "rule": "A list of one or more <length><character-string> text strings. Each character-string has a maximum length of 255 octets. When the RDATA contains multiple strings, they are packed contiguously in wire format with no padding. An empty TXT record (containing zero strings) is not permitted.",
+                  "source_rfc": [
+                    "RFC 1035",
+                    "RFC 6763"
+                  ],
+                  "related_rfc": [
+                    "RFC 1464"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "AFSDB": {
+          "defined_in_rfc": "RFC 1183, RFC 6895",
+          "type_code": 18,
+          "rdata_structure": [
+            {
+              "field_id": "RR.AFSDB.SUBTYPE",
+              "field_name": "SUBTYPE",
+              "length": "16 bits (2 octets)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.AFSDB.SUBTYPE.C1",
+                  "rule": "The subtype: 1 for AFS v3.0 cell database servers, 2 for DCE/NCA. AFSDB has the same RDATA structure as MX; use of AFSDB for locating AFS cell database servers is deprecated in favor of SRV, and the AFSDB subtype registry is closed to new assignments.",
+                  "source_rfc": [
+                    "RFC 1183",
+                    "RFC 6895"
+                  ],
+                  "related_rfc": [
+                    "RFC 5864"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.AFSDB.HOSTNAME",
+              "field_name": "HOSTNAME",
+              "length": "Variable",
+              "data_type": "Domain Name",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.AFSDB.HOSTNAME.C1",
+                  "rule": "The host name.",
+                  "source_rfc": [
+                    "RFC 1183",
+                    "RFC 6895"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "X25": {
+          "defined_in_rfc": "RFC 1183",
+          "type_code": 19,
+          "rdata_structure": [
+            {
+              "field_id": "RR.X25.PSDN_ADDRESS",
+              "field_name": "PSDN-ADDRESS",
+              "length": "Variable length string",
+              "data_type": "Character String",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.X25.PSDN_ADDRESS.C1",
+                  "rule": "A required PSDN address from the X.121 numbering plan, encoded as a DNS character-string. It is a decimal digit string beginning with the 4-digit DNIC; national prefixes MUST NOT be used.",
+                  "source_rfc": [
+                    "RFC 1183"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "ISDN": {
+          "defined_in_rfc": "RFC 1183",
+          "type_code": 20,
+          "rdata_structure": [
+            {
+              "field_id": "RR.ISDN.ISDN_ADDRESS",
+              "field_name": "ISDN-ADDRESS",
+              "length": "Variable length string",
+              "data_type": "Character String",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.ISDN.ISDN_ADDRESS.C1",
+                  "rule": "A required ISDN address encoded as a DNS character-string, using an E.163/E.164 number plus optional DDI digits.",
+                  "source_rfc": [
+                    "RFC 1183"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.ISDN.SUBADDRESS",
+              "field_name": "SUBADDRESS",
+              "length": "Variable length string",
+              "data_type": "Character String",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.ISDN.SUBADDRESS.C1",
+                  "rule": "An optional ISDN subaddress encoded as a second DNS character-string containing hexadecimal digits; ISDN RDATA contains one or two character-strings depending on whether the subaddress is present.",
+                  "source_rfc": [
+                    "RFC 1183"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "AAAA": {
+          "defined_in_rfc": "RFC 3596",
+          "type_code": 28,
+          "rdata_structure": [
+            {
+              "field_id": "RR.AAAA.ADDRESS",
+              "field_name": "ADDRESS",
+              "length": "128 bits (16 octets)",
+              "data_type": "Internet address",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.AAAA.ADDRESS.C1",
+                  "rule": "A single IPv6 address.",
+                  "source_rfc": [
+                    "RFC 3596"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "LOC": {
+          "defined_in_rfc": "RFC 1876",
+          "type_code": 29,
+          "rdata_structure": [
+            {
+              "field_id": "RR.LOC.VERSION",
+              "field_name": "VERSION",
+              "length": "8 bits (1 octet)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.LOC.VERSION.C1",
+                  "rule": "Version number. Currently 0.",
+                  "source_rfc": [
+                    "RFC 1876"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.LOC.SIZE_HORIZ_VERT",
+              "field_name": "SIZE, HORIZ_PRE, VERT_PRE",
+              "length": "8 bits each (3 octets total)",
+              "data_type": "semi-floating point format",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.LOC.SIZE_HORIZ_VERT.C1",
+                  "rule": "SIZE, HORIZ PRE, and VERT PRE are three one-octet fields expressed in centimeters using the same semi-floating representation: a 4-bit decimal base and a 4-bit decimal exponent, each in the range 0-9; values with a nibble greater than 9, or with base 0 and nonzero exponent, are undefined.",
+                  "source_rfc": [
+                    "RFC 1876"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.LOC.LAT_LONG",
+              "field_name": "LATITUDE, LONGITUDE",
+              "length": "32 bits each (8 octets total)",
+              "data_type": "fixed-point format",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.LOC.LAT_LONG.C1",
+                  "rule": "Latitude and longitude are expressed as 32-bit integers in thousandths of a second of arc; 2^31 represents the equator for latitude and the prime meridian for longitude.",
+                  "source_rfc": [
+                    "RFC 1876"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.LOC.ALTITUDE",
+              "field_name": "ALTITUDE",
+              "length": "32 bits (4 octets)",
+              "data_type": "fixed-point format",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.LOC.ALTITUDE.C1",
+                  "rule": "Altitude is expressed as a 32-bit integer in units of 1 centimeter, measured from a base of 100,000 meters below the WGS 84 reference spheroid.",
+                  "source_rfc": [
+                    "RFC 1876"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "SRV": {
+          "defined_in_rfc": "RFC 2782, RFC 2052",
+          "type_code": 33,
+          "rdata_structure": [
+            {
+              "field_id": "RR.SRV.PRIORITY",
+              "field_name": "PRIORITY",
+              "length": "16 bits (2 octets)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.SRV.PRIORITY.C1",
+                  "rule": "Priority. The client MUST attempt to contact the target host with the lowest-numbered priority it can reach.",
+                  "source_rfc": [
+                    "RFC 2782",
+                    "RFC 2052"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.SRV.WEIGHT",
+              "field_name": "WEIGHT",
+              "length": "16 bits (2 octets)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.SRV.WEIGHT.C1",
+                  "rule": "Weight is a 16-bit unsigned integer in the range 0-65535 used for weighted selection among SRV records with the same Priority. Records with larger weights have proportionally larger selection probability; weight 0 records have a very small chance of selection when nonzero weights are present and should be ordered first in the RFC 2782 selection procedure.",
+                  "source_rfc": [
+                    "RFC 2782"
+                  ],
+                  "related_rfc": [
+                    "RFC 2052"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 2052",
+                      "superseded_by": "RFC 2782"
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.SRV.PORT",
+              "field_name": "PORT",
+              "length": "16 bits (2 octets)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.SRV.PORT.C1",
+                  "rule": "The service port number.",
+                  "source_rfc": [
+                    "RFC 2782",
+                    "RFC 2052"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.SRV.TARGET",
+              "field_name": "TARGET",
+              "length": "Variable",
+              "data_type": "Domain Name",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.SRV.TARGET.C1",
+                  "rule": "The domain name of the target host. There MUST be one or more address records for this name, the name MUST NOT be an alias, and name compression MUST NOT be used for this field. A Target of '.' means that the service is decidedly not available at this domain.",
+                  "source_rfc": [
+                    "RFC 2782"
+                  ],
+                  "related_rfc": [
+                    "RFC 2052",
+                    "RFC 3597",
+                    "RFC 6672"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 2052",
+                      "superseded_by": "RFC 2782",
+                      "note": "RFC 2052 legacy SRV Target compression semantics are obsolete; RFC 2782 prohibits compression."
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "NAPTR": {
+          "defined_in_rfc": "RFC 2915, RFC 3403",
+          "type_code": 35,
+          "rdata_structure": [
+            {
+              "field_id": "RR.NAPTR.ORDER",
+              "field_name": "ORDER",
+              "length": "16 bits (2 octets)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.NAPTR.ORDER.C1",
+                  "rule": "Specifies the order in which records MUST be processed; lower values are processed first. Range 0-65535.",
+                  "source_rfc": [
+                    "RFC 3403"
+                  ],
+                  "related_rfc": [
+                    "RFC 2915",
+                    "RFC 2168"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 2915",
+                      "superseded_by": "RFC 3403"
+                    },
+                    {
+                      "rfc": "RFC 2168",
+                      "superseded_by": "RFC 3403"
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.NAPTR.PREFERENCE",
+              "field_name": "PREFERENCE",
+              "length": "16 bits (2 octets)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.NAPTR.PREFERENCE.C1",
+                  "rule": "Specifies the processing order among records with the same ORDER value; lower values are processed first.",
+                  "source_rfc": [
+                    "RFC 3403"
+                  ],
+                  "related_rfc": [
+                    "RFC 2915",
+                    "RFC 2168"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 2915",
+                      "superseded_by": "RFC 3403"
+                    },
+                    {
+                      "rfc": "RFC 2168",
+                      "superseded_by": "RFC 3403"
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.NAPTR.FLAGS",
+              "field_name": "FLAGS",
+              "length": "Variable length string",
+              "data_type": "Character String",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.NAPTR.FLAGS.C1",
+                  "rule": "Contains application-defined flags. The field may be empty; when present, flag characters are alphanumeric (A-Z, 0-9) and are treated case-insensitively, and the field is encoded as a DNS character-string prefixed by a length octet.",
+                  "source_rfc": [
+                    "RFC 3403"
+                  ],
+                  "related_rfc": [
+                    "RFC 2915",
+                    "RFC 2168"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 2915",
+                      "superseded_by": "RFC 3403"
+                    },
+                    {
+                      "rfc": "RFC 2168",
+                      "superseded_by": "RFC 3403"
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.NAPTR.SERVICES",
+              "field_name": "SERVICES",
+              "length": "Variable length string",
+              "data_type": "Character String",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.NAPTR.SERVICES.C1",
+                  "rule": "A character-string specifying Service Parameters applicable to the delegation path; the syntax and values in this field are defined by the application using the DDDS database.",
+                  "source_rfc": [
+                    "RFC 3403"
+                  ],
+                  "related_rfc": [
+                    "RFC 2915",
+                    "RFC 2168"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 2915",
+                      "superseded_by": "RFC 3403"
+                    },
+                    {
+                      "rfc": "RFC 2168",
+                      "superseded_by": "RFC 3403"
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.NAPTR.REGEXP",
+              "field_name": "REGEXP",
+              "length": "Variable length string",
+              "data_type": "Character String",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.NAPTR.REGEXP.C1",
+                  "rule": "Contains the regular-expression substitution rule.",
+                  "source_rfc": [
+                    "RFC 3403"
+                  ],
+                  "related_rfc": [
+                    "RFC 2915",
+                    "RFC 2168"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 2915",
+                      "superseded_by": "RFC 3403"
+                    },
+                    {
+                      "rfc": "RFC 2168",
+                      "superseded_by": "RFC 3403"
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.NAPTR.REPLACEMENT",
+              "field_name": "REPLACEMENT",
+              "length": "Variable",
+              "data_type": "Domain Name",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.NAPTR.REPLACEMENT.C1",
+                  "rule": "The domain name that specifies the substitute value.",
+                  "source_rfc": [
+                    "RFC 3403"
+                  ],
+                  "related_rfc": [
+                    "RFC 2915",
+                    "RFC 2168"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 2915",
+                      "superseded_by": "RFC 3403"
+                    },
+                    {
+                      "rfc": "RFC 2168",
+                      "superseded_by": "RFC 3403"
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "CERT": {
+          "defined_in_rfc": "RFC 4398",
+          "type_code": 37,
+          "rdata_structure": [
+            {
+              "field_id": "RR.CERT.TYPE",
+              "field_name": "TYPE",
+              "length": "16 bits (2 octets)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.CERT.TYPE.C1",
+                  "rule": "Certificate type, e.g. X.509, SPKI, OpenPGP, etc.",
+                  "source_rfc": [
+                    "RFC 4398"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.CERT.KEY_TAG",
+              "field_name": "KEY TAG",
+              "length": "16 bits (2 octets)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.CERT.KEY_TAG.C1",
+                  "rule": "The Key Tag of the key embedded in the certificate.",
+                  "source_rfc": [
+                    "RFC 4398"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.CERT.ALGORITHM",
+              "field_name": "ALGORITHM",
+              "length": "8 bits (1 octet)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.CERT.ALGORITHM.C1",
+                  "rule": "The public-key algorithm.",
+                  "source_rfc": [
+                    "RFC 4398"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.CERT.CERTIFICATE_CRL",
+              "field_name": "CERTIFICATE/CRL",
+              "length": "Variable",
+              "data_type": "octet stream",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.CERT.CERTIFICATE_CRL.C1",
+                  "rule": "The certificate or CRL contents, encoded in Base64 in the presentation format.",
+                  "source_rfc": [
+                    "RFC 4398"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "DNAME": {
+          "defined_in_rfc": "RFC 2672, RFC 6672",
+          "type_code": 39,
+          "rdata_structure": [
+            {
+              "field_id": "RR.DNAME.TARGET",
+              "field_name": "TARGET",
+              "length": "Variable",
+              "data_type": "Domain Name",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.DNAME.TARGET.C1",
+                  "rule": "The redirection target name. A DNAME record substitutes the owner name of the record with its target name. If the substituted name exceeds 255 octets in length, the server returns RCODE=YXDOMAIN.",
+                  "source_rfc": [
+                    "RFC 6672"
+                  ],
+                  "related_rfc": [
+                    "RFC 2672"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 2672",
+                      "superseded_by": "RFC 6672"
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "DS": {
+          "defined_in_rfc": "RFC 4034",
+          "type_code": 43,
+          "rdata_structure": [
+            {
+              "field_id": "RR.DS.KEY_TAG",
+              "field_name": "KEY TAG",
+              "length": "16 bits (2 octets)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.DS.KEY_TAG.C1",
+                  "rule": "The Key Tag of the referenced DNSKEY RR.",
+                  "source_rfc": [
+                    "RFC 4034"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.DS.ALGORITHM",
+              "field_name": "ALGORITHM",
+              "length": "8 bits (1 octet)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.DS.ALGORITHM.C1",
+                  "rule": "The public-key algorithm of the referenced DNSKEY RR.",
+                  "source_rfc": [
+                    "RFC 4034"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.DS.DIGEST_TYPE",
+              "field_name": "DIGEST TYPE",
+              "length": "8 bits (1 octet)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.DS.DIGEST_TYPE.C1",
+                  "rule": "Digest algorithm type (e.g. 1: SHA-1 per RFC 4034; 2: SHA-256 per RFC 4509).",
+                  "source_rfc": [
+                    "RFC 4034",
+                    "RFC 4509"
+                  ],
+                  "related_rfc": [
+                    "RFC 8624"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.DS.DIGEST",
+              "field_name": "DIGEST",
+              "length": "Variable",
+              "data_type": "octet stream",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.DS.DIGEST.C1",
+                  "rule": "Digest over the canonical fully qualified DNSKEY owner name concatenated with the DNSKEY RR's RDATA. Represented in case-insensitive hexadecimal digits in the presentation format.",
+                  "source_rfc": [
+                    "RFC 4034",
+                    "RFC 4509"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "RRSIG": {
+          "defined_in_rfc": "RFC 4034",
+          "type_code": 46,
+          "rdata_structure": [
+            {
+              "field_id": "RR.RRSIG.TYPE_COVERED",
+              "field_name": "TYPE COVERED",
+              "length": "16 bits (2 octets)",
+              "data_type": "RR type mnemonic",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.RRSIG.TYPE_COVERED.C1",
+                  "rule": "The type of the RRset that is signed.",
+                  "source_rfc": [
+                    "RFC 4034"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.RRSIG.ALGORITHM",
+              "field_name": "ALGORITHM",
+              "length": "8 bits (1 octet)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.RRSIG.ALGORITHM.C1",
+                  "rule": "The public-key algorithm used to create the signature.",
+                  "source_rfc": [
+                    "RFC 4034"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.RRSIG.LABELS",
+              "field_name": "LABELS",
+              "length": "8 bits (1 octet)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.RRSIG.LABELS.C1",
+                  "rule": "The number of labels in the original RRSIG owner name, not counting the null root label nor a wildcard label if present; for example, www.example.com. has value 3 and *.example.com. has value 2.",
+                  "source_rfc": [
+                    "RFC 4034"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.RRSIG.ORIGINAL_TTL",
+              "field_name": "ORIGINAL TTL",
+              "length": "32 bits (4 octets)",
+              "data_type": "unsigned integer (seconds)",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.RRSIG.ORIGINAL_TTL.C1",
+                  "rule": "The Original TTL field specifies the TTL of the covered RRset as it appears in the authoritative zone.",
+                  "source_rfc": [
+                    "RFC 4034"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.RRSIG.SIGNATURE_EXPIRATION",
+              "field_name": "SIGNATURE EXPIRATION",
+              "length": "32 bits (4 octets)",
+              "data_type": "unsigned integer (seconds)",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.RRSIG.SIGNATURE_EXPIRATION.C1",
+                  "rule": "Signature expiration time (seconds since 1970-01-01 UTC).",
+                  "source_rfc": [
+                    "RFC 4034"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.RRSIG.SIGNATURE_INCEPTION",
+              "field_name": "SIGNATURE INCEPTION",
+              "length": "32 bits (4 octets)",
+              "data_type": "unsigned integer (seconds)",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.RRSIG.SIGNATURE_INCEPTION.C1",
+                  "rule": "Signature inception time (seconds since 1970-01-01 UTC).",
+                  "source_rfc": [
+                    "RFC 4034"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.RRSIG.KEY_TAG",
+              "field_name": "KEY TAG",
+              "length": "16 bits (2 octets)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.RRSIG.KEY_TAG.C1",
+                  "rule": "The Key Tag of the DNSKEY RR used to validate this signature.",
+                  "source_rfc": [
+                    "RFC 4034"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.RRSIG.SIGNERS_NAME",
+              "field_name": "SIGNER'S NAME",
+              "length": "Variable",
+              "data_type": "Domain Name",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.RRSIG.SIGNERS_NAME.C1",
+                  "rule": "The domain name of the signer that generated this RRSIG.",
+                  "source_rfc": [
+                    "RFC 4034"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.RRSIG.SIGNATURE",
+              "field_name": "SIGNATURE",
+              "length": "Variable",
+              "data_type": "octet stream",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.RRSIG.SIGNATURE.C1",
+                  "rule": "The cryptographic signature data. Base64-encoded in the presentation format.",
+                  "source_rfc": [
+                    "RFC 4034"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "NSEC": {
+          "defined_in_rfc": "RFC 4034, RFC 3845",
+          "type_code": 47,
+          "rdata_structure": [
+            {
+              "field_id": "RR.NSEC.NEXT_DOMAIN_NAME",
+              "field_name": "NEXT DOMAIN NAME",
+              "length": "Variable",
+              "data_type": "Domain Name",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.NSEC.NEXT_DOMAIN_NAME.C1",
+                  "rule": "For a normal NSEC chain, this is the next authoritative owner name in canonical ordering of the zone. For an RFC 4470 minimally covering NSEC record, the generated owner name and next name may be synthetic names chosen to cover the queried non-existent name without covering any existing name. When sending an NSEC RR, the sender MUST NOT use DNS name compression.",
+                  "source_rfc": [
+                    "RFC 4034",
+                    "RFC 4470"
+                  ],
+                  "related_rfc": [
+                    "RFC 3845"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 3845",
+                      "superseded_by": "RFC 4034",
+                      "note": "RFC 4034 obsoletes the earlier NSEC RDATA specification."
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.NSEC.TYPE_BIT_MAPS",
+              "field_name": "TYPE BIT MAPS",
+              "length": "Variable",
+              "data_type": "bit array",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.NSEC.TYPE_BIT_MAPS.C1",
+                  "rule": "For a normal NSEC record, this indicates the set of RR types present at the NSEC RR's owner name. Bits representing meta-TYPEs or QTYPEs MUST be cleared and trailing zero octets MUST NOT be included. For an RFC 4470 minimally covering NSEC record, the generated bitmap MUST have the RRSIG and NSEC bits set and SHOULD NOT have any other bits set.",
+                  "source_rfc": [
+                    "RFC 4034",
+                    "RFC 4470"
+                  ],
+                  "related_rfc": [
+                    "RFC 3845"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 3845",
+                      "superseded_by": "RFC 4034",
+                      "note": "RFC 4034 obsoletes the earlier NSEC RDATA specification."
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "DNSKEY": {
+          "defined_in_rfc": "RFC 4034",
+          "type_code": 48,
+          "rdata_structure": [
+            {
+              "field_id": "RR.DNSKEY.FLAGS",
+              "field_name": "FLAGS",
+              "length": "16 bits (2 octets)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.DNSKEY.FLAGS.C1",
+                  "rule": "Flags field. Bit 7 is the Zone Key flag, bit 8 is the REVOKE flag, and bit 15 is the Secure Entry Point (SEP) flag. Other bits are reserved and MUST be zero unless specified by a future standard.",
+                  "source_rfc": [
+                    "RFC 4034",
+                    "RFC 5011"
+                  ],
+                  "related_rfc": [
+                    "RFC 3757"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.DNSKEY.PROTOCOL",
+              "field_name": "PROTOCOL",
+              "length": "8 bits (1 octet)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.DNSKEY.PROTOCOL.C1",
+                  "rule": "MUST be 3. Reserved for backward compatibility with the earlier KEY record.",
+                  "source_rfc": [
+                    "RFC 4034"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.DNSKEY.ALGORITHM",
+              "field_name": "ALGORITHM",
+              "length": "8 bits (1 octet)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.DNSKEY.ALGORITHM.C1",
+                  "rule": "Public-key algorithm; determines the format of the Public Key field.",
+                  "source_rfc": [
+                    "RFC 4034"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.DNSKEY.PUBLIC_KEY",
+              "field_name": "PUBLIC KEY",
+              "length": "Variable",
+              "data_type": "octet stream",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.DNSKEY.PUBLIC_KEY.C1",
+                  "rule": "Public-key material. Format depends on the algorithm.",
+                  "source_rfc": [
+                    "RFC 4034"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "TLSA": {
+          "defined_in_rfc": "RFC 6698",
+          "type_code": 52,
+          "rdata_structure": [
+            {
+              "field_id": "RR.TLSA.CERTIFICATE_USAGE",
+              "field_name": "CERTIFICATE USAGE (CU)",
+              "length": "8 bits (1 octet)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.TLSA.CERTIFICATE_USAGE.C1",
+                  "rule": "Specifies how the certificate is to be used: 0 CA constraint (PKIX-TA per RFC 7218), 1 service certificate constraint (PKIX-EE), 2 trust anchor assertion (DANE-TA), 3 domain-issued certificate (DANE-EE).",
+                  "source_rfc": [
+                    "RFC 6698",
+                    "RFC 7218"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.TLSA.SELECTOR",
+              "field_name": "SELECTOR (SEL)",
+              "length": "8 bits (1 octet)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.TLSA.SELECTOR.C1",
+                  "rule": "Selector that determines what part of the certificate is matched (e.g. 0: matches the full certificate, 1: matches the certificate's SPKI).",
+                  "source_rfc": [
+                    "RFC 6698",
+                    "RFC 7218"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.TLSA.MATCHING_TYPE",
+              "field_name": "MATCHING TYPE (MT)",
+              "length": "8 bits (1 octet)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.TLSA.MATCHING_TYPE.C1",
+                  "rule": "Digest matching type (e.g. 0: full content, 1: SHA-256 digest, 2: SHA-512 digest).",
+                  "source_rfc": [
+                    "RFC 6698"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.TLSA.CERTIFICATE_ASSOCIATION_DATA",
+              "field_name": "CERTIFICATE ASSOCIATION DATA",
+              "length": "Variable",
+              "data_type": "octet stream",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.TLSA.CERTIFICATE_ASSOCIATION_DATA.C1",
+                  "rule": "The certificate association data. Represented as hexadecimal digits in the presentation format.",
+                  "source_rfc": [
+                    "RFC 6698"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "CDS": {
+          "defined_in_rfc": "RFC 7344",
+          "type_code": 59,
+          "rdata_structure": [
+            {
+              "field_id": "RR.CDS.RDATA",
+              "field_name": "KEY TAG, ALGORITHM, DIGEST TYPE, DIGEST",
+              "length": "Variable",
+              "data_type": "Specialized",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.CDS.RDATA.C1",
+                  "rule": "The format is identical to that of a DS RR. The CDS RR is used to signal desired DS records to the parent zone; the exact single-record RRset \"CDS 0 0 0 0\" signals deletion of the entire parent DS RRset, and RFC 9615 extends CDS/CDNSKEY use to authenticated DNSSEC bootstrapping signaling names.",
+                  "source_rfc": [
+                    "RFC 7344",
+                    "RFC 8078",
+                    "RFC 9615"
+                  ],
+                  "related_rfc": [
+                    "RFC 8624"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "CDNSKEY": {
+          "defined_in_rfc": "RFC 7344",
+          "type_code": 60,
+          "rdata_structure": [
+            {
+              "field_id": "RR.CDNSKEY.RDATA",
+              "field_name": "FLAGS, PROTOCOL, ALGORITHM, PUBLIC KEY",
+              "length": "Variable",
+              "data_type": "Specialized",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.CDNSKEY.RDATA.C1",
+                  "rule": "The format is identical to that of a DNSKEY RR. CDNSKEY signals the DNSKEY that the child zone wishes to be reflected in the parent DS records; the exact single-record RRset \"CDNSKEY 0 3 0 0\" signals deletion of the entire parent DS RRset, and RFC 9615 extends CDS/CDNSKEY use to authenticated DNSSEC bootstrapping signaling names.",
+                  "source_rfc": [
+                    "RFC 7344",
+                    "RFC 8078",
+                    "RFC 9615"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "SVCB": {
+          "defined_in_rfc": "RFC 9460",
+          "type_code": 64,
+          "rdata_structure": [
+            {
+              "field_id": "RR.SVCB.SVC_PRIORITY",
+              "field_name": "SvcPriority",
+              "length": "16 bits (2 octets)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.SVCB.SVC_PRIORITY.C1",
+                  "rule": "The service priority. 0 indicates AliasMode; non-zero values indicate ServiceMode. Lower numerical values are higher priority.",
+                  "source_rfc": [
+                    "RFC 9460"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.SVCB.TARGET_NAME",
+              "field_name": "TargetName",
+              "length": "Variable",
+              "data_type": "Domain Name",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.SVCB.TARGET_NAME.C1",
+                  "rule": "The target name. MUST be an uncompressed fully qualified domain name. In AliasMode, TargetName '.' indicates that the service is not available or does not exist and recipients MUST ignore any SvcParams. In ServiceMode, TargetName '.' means the effective TargetName is the owner name, or the synthesized owner name for a wildcard response.",
+                  "source_rfc": [
+                    "RFC 9460"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.SVCB.SVC_PARAMS",
+              "field_name": "SvcParams",
+              "length": "Variable",
+              "data_type": "TLV octet stream",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.SVCB.SVC_PARAMS.C1",
+                  "rule": "Service parameters encoded as a sequence of SvcParamKey=SvcParamValue TLVs. In wire format, SvcParamKeys SHALL appear in strictly increasing numeric order and duplicate keys are not allowed; clients MUST treat an RR as malformed if SvcParams are truncated, out of order, duplicated, or have an invalid value format, and MUST reject the malformed RRset.",
+                  "source_rfc": [
+                    "RFC 9460"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "HTTPS": {
+          "defined_in_rfc": "RFC 9460",
+          "type_code": 65,
+          "rdata_structure": [
+            {
+              "field_id": "RR.HTTPS.RDATA",
+              "field_name": "SvcPriority, TargetName, SvcParams",
+              "length": "Variable",
+              "data_type": "Specialized",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.HTTPS.RDATA.C1",
+                  "rule": "An SVCB-compatible type specialized for the HTTPS/HTTP protocol. The structure and constraints are identical to SVCB, including uncompressed fully qualified TargetName, strictly increasing non-duplicated SvcParamKeys, malformed RRset rejection, and AliasMode/ServiceMode TargetName '.' semantics.",
+                  "source_rfc": [
+                    "RFC 9460"
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "CAA": {
+          "defined_in_rfc": "RFC 8659, RFC 6844",
+          "type_code": 257,
+          "rdata_structure": [
+            {
+              "field_id": "RR.CAA.FLAGS",
+              "field_name": "FLAGS",
+              "length": "8 bits (1 octet)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.CAA.FLAGS.C1",
+                  "rule": "Flags field. Bit 0, the most significant bit of the octet, is the Issuer Critical flag; a flags value of 128 sets it. All other flag bits are reserved, MUST be zero in compliant records, and MUST be ignored by applications that interpret CAA records.",
+                  "source_rfc": [
+                    "RFC 8659"
+                  ],
+                  "related_rfc": [
+                    "RFC 6844"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 6844",
+                      "superseded_by": "RFC 8659"
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.CAA.TAG_LENGTH",
+              "field_name": "TAG LENGTH",
+              "length": "8 bits (1 octet)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.CAA.TAG_LENGTH.C1",
+                  "rule": "Length of the Tag field.",
+                  "source_rfc": [
+                    "RFC 8659"
+                  ],
+                  "related_rfc": [
+                    "RFC 6844"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 6844",
+                      "superseded_by": "RFC 8659"
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.CAA.TAG",
+              "field_name": "TAG",
+              "length": "Variable (depends on TAG LENGTH)",
+              "data_type": "octet stream",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.CAA.TAG.C1",
+                  "rule": "The property tag: a non-zero-length sequence of ASCII letters and digits.",
+                  "source_rfc": [
+                    "RFC 8659"
+                  ],
+                  "related_rfc": [
+                    "RFC 6844"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 6844",
+                      "superseded_by": "RFC 8659"
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.CAA.VALUE",
+              "field_name": "VALUE",
+              "length": "Variable (RDLENGTH - 2 - TAG LENGTH)",
+              "data_type": "octet stream",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.CAA.VALUE.C1",
+                  "rule": "The property value. Its length is implicitly defined as the length remaining in the RDATA.",
+                  "source_rfc": [
+                    "RFC 8659"
+                  ],
+                  "related_rfc": [
+                    "RFC 6844"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 6844",
+                      "superseded_by": "RFC 8659"
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "URI": {
+          "defined_in_rfc": "RFC 7553",
+          "type_code": 256,
+          "rdata_structure": [
+            {
+              "field_id": "RR.URI.PRIORITY",
+              "field_name": "PRIORITY",
+              "length": "16 bits (2 octets)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.URI.PRIORITY.C1",
+                  "rule": "Priority; lower values are preferred.",
+                  "source_rfc": [
+                    "RFC 7553"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.URI.WEIGHT",
+              "field_name": "WEIGHT",
+              "length": "16 bits (2 octets)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.URI.WEIGHT.C1",
+                  "rule": "Weight, used for load balancing among hosts of the same priority.",
+                  "source_rfc": [
+                    "RFC 7553"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.URI.TARGET",
+              "field_name": "TARGET",
+              "length": "Variable (depends on RDLENGTH)",
+              "data_type": "URI (octet stream)",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.URI.TARGET.C1",
+                  "rule": "The target field containing the URI. TARGET MUST NOT be an empty URI (''). The URI RDATA is encoded as a text field with no 255-character limit.",
+                  "source_rfc": [
+                    "RFC 7553"
+                  ],
+                  "source_scope": "rr_type_inherited",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        },
+        "TSIG": {
+          "defined_in_rfc": "RFC 8945, RFC 2845",
+          "type_code": 250,
+          "rdata_structure": [
+            {
+              "field_id": "RR.TSIG.ALGORITHM_NAME",
+              "field_name": "Algorithm Name",
+              "length": "Variable (Domain Name)",
+              "data_type": "domain name",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.TSIG.ALGORITHM_NAME.C1",
+                  "rule": "Identifies the TSIG algorithm. MUST be stored in DNS domain-name wire format and MUST NOT be compressed.",
+                  "source_rfc": [
+                    "RFC 8945"
+                  ],
+                  "related_rfc": [
+                    "RFC 2845",
+                    "RFC 4635"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 2845",
+                      "superseded_by": "RFC 8945"
+                    },
+                    {
+                      "rfc": "RFC 4635",
+                      "superseded_by": "RFC 8945"
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.TSIG.TIME_SIGNED",
+              "field_name": "Time Signed",
+              "length": "48 bits (6 octets)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.TSIG.TIME_SIGNED.C1",
+                  "rule": "Seconds since 1970-01-01 UTC.",
+                  "source_rfc": [
+                    "RFC 8945"
+                  ],
+                  "related_rfc": [
+                    "RFC 2845",
+                    "RFC 4635"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 2845",
+                      "superseded_by": "RFC 8945"
+                    },
+                    {
+                      "rfc": "RFC 4635",
+                      "superseded_by": "RFC 8945"
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.TSIG.FUDGE",
+              "field_name": "Fudge",
+              "length": "16 bits (2 octets)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.TSIG.FUDGE.C1",
+                  "rule": "Permitted error in seconds for 'Time Signed'.",
+                  "source_rfc": [
+                    "RFC 8945"
+                  ],
+                  "related_rfc": [
+                    "RFC 2845",
+                    "RFC 4635"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 2845",
+                      "superseded_by": "RFC 8945"
+                    },
+                    {
+                      "rfc": "RFC 4635",
+                      "superseded_by": "RFC 8945"
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.TSIG.MAC_SIZE",
+              "field_name": "MAC Size",
+              "length": "16 bits (2 octets)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.TSIG.MAC_SIZE.C1",
+                  "rule": "The length of the MAC field in octets. Truncation is indicated by a MAC Size less than the keyed hash output length; a MAC Size greater than the hash output length is invalid, and a nonzero truncated MAC shorter than the larger of 10 octets and half the hash length is invalid except for the zero-MAC error cases specified by RFC 8945.",
+                  "source_rfc": [
+                    "RFC 8945"
+                  ],
+                  "related_rfc": [
+                    "RFC 2845",
+                    "RFC 4635"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 2845",
+                      "superseded_by": "RFC 8945"
+                    },
+                    {
+                      "rfc": "RFC 4635",
+                      "superseded_by": "RFC 8945"
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.TSIG.MAC",
+              "field_name": "MAC",
+              "length": "Variable (depends on MAC Size)",
+              "data_type": "octet stream",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.TSIG.MAC.C1",
+                  "rule": "The message digest. MAC Size and the RR's RDLENGTH are not included in the hash computation.",
+                  "source_rfc": [
+                    "RFC 8945"
+                  ],
+                  "related_rfc": [
+                    "RFC 2845",
+                    "RFC 4635"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 2845",
+                      "superseded_by": "RFC 8945"
+                    },
+                    {
+                      "rfc": "RFC 4635",
+                      "superseded_by": "RFC 8945"
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.TSIG.ORIGINAL_ID",
+              "field_name": "Original ID",
+              "length": "16 bits (2 octets)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.TSIG.ORIGINAL_ID.C1",
+                  "rule": "The message ID of the original request. It is not included as a separate TSIG variable; before MAC verification it is substituted for the DNS header ID and is therefore covered by the MAC computation.",
+                  "source_rfc": [
+                    "RFC 8945"
+                  ],
+                  "related_rfc": [
+                    "RFC 2845",
+                    "RFC 4635"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 2845",
+                      "superseded_by": "RFC 8945"
+                    },
+                    {
+                      "rfc": "RFC 4635",
+                      "superseded_by": "RFC 8945"
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.TSIG.ERROR",
+              "field_name": "Error",
+              "length": "16 bits (2 octets)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.TSIG.ERROR.C1",
+                  "rule": "Extended RCODE. MUST be zero in requests. BADTIME (18) indicates a timestamp error.",
+                  "source_rfc": [
+                    "RFC 8945"
+                  ],
+                  "related_rfc": [
+                    "RFC 2845",
+                    "RFC 4635"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 2845",
+                      "superseded_by": "RFC 8945"
+                    },
+                    {
+                      "rfc": "RFC 4635",
+                      "superseded_by": "RFC 8945"
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.TSIG.OTHER_LEN",
+              "field_name": "Other Len",
+              "length": "16 bits (2 octets)",
+              "data_type": "unsigned integer",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.TSIG.OTHER_LEN.C1",
+                  "rule": "Length of the Other Data field.",
+                  "source_rfc": [
+                    "RFC 8945"
+                  ],
+                  "related_rfc": [
+                    "RFC 2845",
+                    "RFC 4635"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 2845",
+                      "superseded_by": "RFC 8945"
+                    },
+                    {
+                      "rfc": "RFC 4635",
+                      "superseded_by": "RFC 8945"
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "field_id": "RR.TSIG.OTHER_DATA",
+              "field_name": "Other Data",
+              "length": "Variable (depends on Other Len)",
+              "data_type": "octet stream",
+              "constraints_and_rules": [
+                {
+                  "constraint_id": "RR.TSIG.OTHER_DATA.C1",
+                  "rule": "Additional data relevant to the TSIG record. In responses, this is empty unless Error is BADTIME, in which case it contains the server's current 48-bit time and Other Len is 6. RFC 8945 assigns no meaning to Other Data in requests.",
+                  "source_rfc": [
+                    "RFC 8945"
+                  ],
+                  "related_rfc": [
+                    "RFC 2845",
+                    "RFC 4635"
+                  ],
+                  "supersedes": [
+                    {
+                      "rfc": "RFC 2845",
+                      "superseded_by": "RFC 8945"
+                    },
+                    {
+                      "rfc": "RFC 4635",
+                      "superseded_by": "RFC 8945"
+                    }
+                  ],
+                  "source_scope": "rule_specific",
+                  "status": "active"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "Part4_EDNS0_Extension": {
+      "Fixed_Fields": [
+        {
+          "field_id": "E.HDR.NAME",
+          "field_name": "NAME",
+          "defined_in_rfc": "RFC 6891",
+          "length": "0 (null label)",
+          "data_type": "Domain Name",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "E.HDR.NAME.C1",
+              "rule": "MUST be 0 (the root domain).",
+              "source_rfc": [
+                "RFC 6891"
+              ],
+              "source_scope": "field_level",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "E.HDR.TYPE",
+          "field_name": "TYPE",
+          "defined_in_rfc": "RFC 6891, RFC 2671",
+          "length": "16 bits (2 octets)",
+          "data_type": "u_int16_t",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "E.HDR.TYPE.C1",
+              "rule": "MUST be OPT (41).",
+              "source_rfc": [
+                "RFC 6891"
+              ],
+              "related_rfc": [
+                "RFC 2671",
+                "RFC 2673"
+              ],
+              "supersedes": [
+                {
+                  "rfc": "RFC 2671",
+                  "superseded_by": "RFC 6891"
+                },
+                {
+                  "rfc": "RFC 2673",
+                  "superseded_by": "RFC 6891"
+                }
+              ],
+              "source_scope": "rule_specific",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "E.HDR.CLASS",
+          "field_name": "CLASS (UDP Payload Size)",
+          "defined_in_rfc": "RFC 6891",
+          "length": "16 bits (2 octets)",
+          "data_type": "u_int16_t",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "E.HDR.CLASS.C1",
+              "rule": "Indicates the maximum UDP payload size that the requester can accept.",
+              "source_rfc": [
+                "RFC 6891"
+              ],
+              "source_scope": "field_level",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "E.HDR.TTL",
+          "field_name": "TTL (Extended RCODE and Flags)",
+          "defined_in_rfc": "RFC 6891",
+          "length": "32 bits (4 octets)",
+          "data_type": "u_int32_t / bitfield",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "E.HDR.TTL.C1",
+              "rule": "Used to encode the extended RCODE and flags.",
+              "source_rfc": [
+                "RFC 6891"
+              ],
+              "source_scope": "field_level",
+              "status": "active"
+            },
+            {
+              "constraint_id": "E.HDR.TTL.C2",
+              "rule": "Contains EXTENDED-RCODE (high 8 bits), VERSION (middle 8 bits), and Flags (low 16 bits).",
+              "source_rfc": [
+                "RFC 6891"
+              ],
+              "source_scope": "field_level",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "E.HDR.EXTENDED_RCODE",
+          "field_name": "EXTENDED-RCODE",
+          "defined_in_rfc": "RFC 6891",
+          "length": "8 bits",
+          "data_type": "bitfield",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "E.HDR.EXTENDED_RCODE.C1",
+              "rule": "Forms the upper 8 bits of the extended 12-bit RCODE.",
+              "source_rfc": [
+                "RFC 6891"
+              ],
+              "source_scope": "field_level",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "E.HDR.VERSION",
+          "field_name": "VERSION",
+          "defined_in_rfc": "RFC 6891",
+          "length": "8 bits",
+          "data_type": "unsigned integer",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "E.HDR.VERSION.C1",
+              "rule": "Indicates the implementation level. MUST be 0 for EDNS(0).",
+              "source_rfc": [
+                "RFC 6891"
+              ],
+              "source_scope": "field_level",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "E.HDR.DO",
+          "field_name": "DO (DNSSEC OK) Bit",
+          "defined_in_rfc": "RFC 3225, RFC 6891",
+          "length": "1 bit",
+          "data_type": "bitfield",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "E.HDR.DO.C1",
+              "rule": "The DNSSEC OK bit, indicating that the requester is able to accept DNSSEC-related RRs.",
+              "source_rfc": [
+                "RFC 3225",
+                "RFC 6891"
+              ],
+              "source_scope": "field_level",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "E.HDR.RDLEN",
+          "field_name": "RDLEN",
+          "defined_in_rfc": "RFC 6891",
+          "length": "16 bits (2 octets)",
+          "data_type": "unsigned integer",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "E.HDR.RDLEN.C1",
+              "rule": "Describes the length of the RDATA field (all options).",
+              "source_rfc": [
+                "RFC 6891"
+              ],
+              "source_scope": "field_level",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "E.HDR.RDATA",
+          "field_name": "RDATA",
+          "defined_in_rfc": "RFC 6891",
+          "length": "Variable (depends on RDLEN)",
+          "data_type": "octet stream (TLV)",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "E.HDR.RDATA.C1",
+              "rule": "Contains zero or more {OPTION-CODE, OPTION-LENGTH, OPTION-DATA} structures (option pairs).",
+              "source_rfc": [
+                "RFC 6891"
+              ],
+              "source_scope": "field_level",
+              "status": "active"
+            }
+          ]
+        }
+      ],
+      "Options_TLV_Structure": [
+        {
+          "field_id": "E.TLV.OPTION_CODE",
+          "field_name": "OPTION-CODE",
+          "defined_in_rfc": "RFC 6891",
+          "length": "16 bits (2 octets)",
+          "data_type": "unsigned integer",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "E.TLV.OPTION_CODE.C1",
+              "rule": "The unique identifier of the option.",
+              "source_rfc": [
+                "RFC 6891"
+              ],
+              "source_scope": "field_level",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "E.TLV.OPTION_LENGTH",
+          "field_name": "OPTION-LENGTH",
+          "defined_in_rfc": "RFC 6891",
+          "length": "16 bits (2 octets)",
+          "data_type": "unsigned integer",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "E.TLV.OPTION_LENGTH.C1",
+              "rule": "Length of the OPTION-DATA that follows.",
+              "source_rfc": [
+                "RFC 6891"
+              ],
+              "source_scope": "field_level",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "E.TLV.OPTION_DATA",
+          "field_name": "OPTION-DATA",
+          "defined_in_rfc": "RFC 6891",
+          "length": "Variable (depends on OPTION-LENGTH)",
+          "data_type": "octet stream",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "E.TLV.OPTION_DATA.C1",
+              "rule": "The option's data content. OPTION-CODEs that are not understood MUST be ignored.",
+              "source_rfc": [
+                "RFC 6891"
+              ],
+              "source_scope": "field_level",
+              "status": "active"
+            }
+          ]
+        }
+      ],
+      "Defined_EDNS_Options": [
+        {
+          "field_id": "E.OPT.NSID",
+          "field_name": "NSID (Name Server ID)",
+          "defined_in_rfc": "RFC 5001",
+          "length": "4 + OPTION-LENGTH bytes",
+          "data_type": "length-prefixed (TLV)",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "E.OPT.NSID.C1",
+              "rule": "OPTION-CODE MUST be 3. A resolver sends an empty NSID option to request name server identification; query payload data MUST NOT be included and, if present, MUST be ignored. A server MUST NOT include NSID in a response unless it was requested.",
+              "source_rfc": [
+                "RFC 5001"
+              ],
+              "source_scope": "rule_specific",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "E.OPT.ECS",
+          "field_name": "edns-client-subnet (ECS)",
+          "defined_in_rfc": "RFC 7871",
+          "length": "4 + OPTION-LENGTH bytes",
+          "data_type": "length-prefixed (TLV)",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "E.OPT.ECS.C1",
+              "rule": "OPTION-CODE MUST be 8 (0x00 0x08). Contains the address FAMILY, SOURCE PREFIX-LENGTH, SCOPE PREFIX-LENGTH, and ADDRESS. The SCOPE PREFIX-LENGTH in queries MUST be 0. The FAMILY, SOURCE PREFIX-LENGTH, and ADDRESS in the response MUST match those in the query.",
+              "source_rfc": [
+                "RFC 7871"
+              ],
+              "source_scope": "rule_specific",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "E.OPT.EXPIRE",
+          "field_name": "EXPIRE",
+          "defined_in_rfc": "RFC 7314",
+          "length": "4 + 0 or 4 bytes",
+          "data_type": "length-prefixed (TLV)",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "E.OPT.EXPIRE.C1",
+              "rule": "OPTION-CODE MUST be 9. The EXPIRE option MAY be included on any query, typically SOA, AXFR, or IXFR queries involved in zone maintenance. In a query, OPTION-LENGTH is 0. In a response, OPTION-LENGTH is 4 and contains a 32-bit value in seconds in network byte order: the SOA EXPIRE field value for a primary server, or the current expire timer value for a secondary server.",
+              "source_rfc": [
+                "RFC 7314"
+              ],
+              "source_scope": "rule_specific",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "E.OPT.COOKIE",
+          "field_name": "COOKIE",
+          "defined_in_rfc": "RFC 7873",
+          "length": "4 + 8 to 4 + 40 bytes",
+          "data_type": "length-prefixed (TLV)",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "E.OPT.COOKIE.C1",
+              "rule": "OPTION-CODE MUST be 10. The Client Cookie in a request is 8 bytes long. The Server Cookie is 8 to 32 bytes long; for RFC 9018 version 1 Server Cookies, a received COOKIE option length MUST be exactly 24 bytes.",
+              "source_rfc": [
+                "RFC 7873",
+                "RFC 9018"
+              ],
+              "source_scope": "rule_specific",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "E.OPT.KEEPALIVE",
+          "field_name": "edns-tcp-keepalive",
+          "defined_in_rfc": "RFC 7828",
+          "length": "4 + 0 or 2 bytes",
+          "data_type": "length-prefixed (TLV)",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "E.OPT.KEEPALIVE.C1",
+              "rule": "OPTION-CODE MUST be 11. OPTION-LENGTH is 0 (TIMEOUT omitted) or 2 (TIMEOUT present). The TIMEOUT value is expressed in units of 100 milliseconds.",
+              "source_rfc": [
+                "RFC 7828"
+              ],
+              "source_scope": "field_level",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "E.OPT.PADDING",
+          "field_name": "Padding",
+          "defined_in_rfc": "RFC 7830",
+          "length": "4 + variable bytes",
+          "data_type": "length-prefixed (TLV)",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "E.OPT.PADDING.C1",
+              "rule": "OPTION-CODE MUST be 12. MUST appear at most once in the OPT meta-RR. OPTION-DATA contains PADDING octets; OPTION-LENGTH is the padding size and may be zero. PADDING octets SHOULD be 0x00, but other values MAY be used and receivers MUST accept any value.",
+              "source_rfc": [
+                "RFC 7830"
+              ],
+              "related_rfc": [
+                "RFC 8467"
+              ],
+              "source_scope": "rule_specific",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "E.OPT.CHAIN",
+          "field_name": "CHAIN",
+          "defined_in_rfc": "RFC 7901",
+          "length": "4 + variable bytes",
+          "data_type": "length-prefixed (TLV)",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "E.OPT.CHAIN.C1",
+              "rule": "OPTION-CODE MUST be 13. OPTION-DATA is the Closest Trust Point FQDN, which MUST be in DNS wire format but MUST NOT use name compression.",
+              "source_rfc": [
+                "RFC 7901"
+              ],
+              "source_scope": "field_level",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "E.OPT.KEY_TAG",
+          "field_name": "edns-key-tag",
+          "defined_in_rfc": "RFC 8145",
+          "length": "4 + variable bytes",
+          "data_type": "length-prefixed (TLV)",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "E.OPT.KEY_TAG.C1",
+              "rule": "OPTION-CODE MUST be 14. OPTION-LENGTH is the length of the Key Tag list that follows. The Key Tag list contains one or more 2-byte DNSKEY Key Tag values.",
+              "source_rfc": [
+                "RFC 8145"
+              ],
+              "source_scope": "field_level",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "E.OPT.EDE",
+          "field_name": "Extended DNS Error (EDE)",
+          "defined_in_rfc": "RFC 8914",
+          "length": "4 + OPTION-LENGTH bytes",
+          "data_type": "length-prefixed (TLV)",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "E.OPT.EDE.C1",
+              "rule": "OPTION-CODE MUST be 15. Contains a 2-byte INFO-CODE and a variable-length EXTRA-TEXT (optional). When truncating a response, the server SHOULD discard the EDE option.",
+              "source_rfc": [
+                "RFC 8914"
+              ],
+              "source_scope": "field_level",
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "field_id": "E.OPT.ZONEVERSION",
+          "field_name": "ZONEVERSION",
+          "defined_in_rfc": "RFC 9660",
+          "length": "4 + OPTION-LENGTH bytes",
+          "data_type": "length-prefixed (TLV)",
+          "constraints_and_rules": [
+            {
+              "constraint_id": "E.OPT.ZONEVERSION.C1",
+              "rule": "OPTION-CODE MUST be 19. In queries, OPTION-LENGTH MUST be 0 and OPTION-DATA is omitted. In responses, OPTION-DATA contains LABELCOUNT, TYPE, and VERSION; for TYPE 0 (SOA-SERIAL) responses, OPTION-LENGTH MUST be 6 and VERSION is the 32-bit SOA SERIAL value.",
+              "source_rfc": [
+                "RFC 9660"
+              ],
+              "source_scope": "rule_specific",
+              "status": "active"
+            }
+          ]
+        }
+      ]
+    },
+    "Part5_Encodings": [
+      {
+        "field_id": "ENC.LABEL",
+        "field_name": "Domain Name Label",
+        "defined_in_rfc": "RFC 1035, RFC 1123, RFC 5891",
+        "length": "1 octet (length) + 0 to 63 octets (data)",
+        "data_type": "octet stream",
+        "constraints_and_rules": [
+          {
+            "constraint_id": "ENC.LABEL.C1",
+            "rule": "Each label consists of a length octet followed by that many octets of data.",
+            "source_rfc": [
+              "RFC 1035"
+            ],
+            "related_rfc": [
+              "RFC 1123",
+              "RFC 5891"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "ENC.LABEL.C2",
+            "rule": "The maximum length of a single label is 63 octets.",
+            "source_rfc": [
+              "RFC 1035"
+            ],
+            "related_rfc": [
+              "RFC 1123",
+              "RFC 5891"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "ENC.LABEL.C3",
+            "rule": "A domain name terminates with a zero-length octet (the root label).",
+            "source_rfc": [
+              "RFC 1035"
+            ],
+            "related_rfc": [
+              "RFC 1123",
+              "RFC 5891"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "ENC.LABEL.C4",
+            "rule": "ASCII letter octets in DNS labels MUST match case-insensitively for DNS matching purposes; case is preserved on output and should be preserved when convenient on input.",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 4343"
+            ],
+            "related_rfc": [
+              "RFC 5891"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          },
+          {
+            "constraint_id": "ENC.LABEL.C5",
+            "rule": "IDN labels MUST be transmitted in their A-label form in DNS.",
+            "source_rfc": [
+              "RFC 5891"
+            ],
+            "related_rfc": [
+              "RFC 3492"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          }
+        ]
+      },
+      {
+        "field_id": "ENC.POINTER",
+        "field_name": "Compression Pointer",
+        "defined_in_rfc": "RFC 1035",
+        "length": "2 octets (16 bits)",
+        "data_type": "Pointer/Offset",
+        "constraints_and_rules": [
+          {
+            "constraint_id": "ENC.POINTER.C1",
+            "rule": "A pointer consists of two octets in which the leading two (most significant) bits are set to 1s (11).",
+            "source_rfc": [
+              "RFC 1035"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "ENC.POINTER.C2",
+            "rule": "The remaining 14 bits form the OFFSET field.",
+            "source_rfc": [
+              "RFC 1035"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "ENC.POINTER.C3",
+            "rule": "The OFFSET specifies an offset from the start of the DNS message header.",
+            "source_rfc": [
+              "RFC 1035"
+            ],
+            "source_scope": "field_level",
+            "status": "active"
+          },
+          {
+            "constraint_id": "ENC.POINTER.C4",
+            "rule": "Name compression is optional for message generation, but receivers MUST understand valid compression pointers. Parsers MUST enforce message bounds and termination and MUST reject pointer loops or invalid pointer chains. RDATA domain names for RR types whose current specification forbids compression MUST NOT be generated or accepted in compressed form where RFC 3597 forbids it.",
+            "source_rfc": [
+              "RFC 1035",
+              "RFC 3597",
+              "RFC 9267"
+            ],
+            "source_scope": "rule_specific",
+            "status": "active"
+          }
+        ]
+      }
+    ]
+  }
+}
